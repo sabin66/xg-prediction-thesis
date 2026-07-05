@@ -130,22 +130,22 @@ def main():
 
     shots_features = pd.DataFrame()
 
-    shots_features["match_id"] = shots_raw["match_id"]
-    shots_features["shot_id"] = shots_raw["id"]
+    # shots_features["match_id"] = shots_raw["match_id"]
+    # shots_features["shot_id"] = shots_raw["id"]
     shots_features["minute"] = shots_raw["minute"]
     shots_features["second"] = shots_raw["second"]
 
     locations = shots_raw["location"].apply(parse_value)
-    teams = shots_raw["team"].apply(parse_value)
-    players = shots_raw["player"].apply(parse_value)
+    # teams = shots_raw["team"].apply(parse_value)
+    # players = shots_raw["player"].apply(parse_value)
     shots = shots_raw["shot"].apply(parse_value)
     play_patterns = shots_raw["play_pattern"].apply(parse_value)
 
     shots_features["x"] = locations.apply(get_location_x)
     shots_features["y"] = locations.apply(get_location_y)
 
-    shots_features["team_name"] = teams.apply(get_name)
-    shots_features["player_name"] = players.apply(get_name)
+    # shots_features["team_name"] = teams.apply(get_name)
+    # shots_features["player_name"] = players.apply(get_name)
     shots_features["play_pattern"] = play_patterns.apply(get_name)
 
     shots_features["shot_outcome"] = shots.apply(get_shot_outcome)
