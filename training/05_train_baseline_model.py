@@ -21,7 +21,6 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 EXPERIMENT_NAME = "xg_logistic_regression_experiment"
-RUN_NAME = "lr_00_baseline_l1_c_100"
 
 SHOTS_PATH = Path("data/processed/shots_model_input.csv")
 TARGET_COLUMN = "is_goal"
@@ -63,9 +62,9 @@ SCALER_WITH_STD = True
 ONE_HOT_DROP = None
 ONE_HOT_HANDLE_UNKNOWN = "ignore"
 
-LOGISTIC_PENALTY = "l2"
+LOGISTIC_PENALTY = "elasticnet"
 LOGISTIC_C = 100.0
-LOGISTIC_SOLVER = "lbfgs"
+LOGISTIC_SOLVER = "saga"
 LOGISTIC_MAX_ITER = 5000
 LOGISTIC_TOL = 1e-4
 LOGISTIC_CLASS_WEIGHT = None
@@ -75,7 +74,7 @@ LOGISTIC_RANDOM_STATE = 29
 LOGISTIC_WARM_START = False
 
 # Parametr używany wyłącznie dla penalty="elasticnet".
-LOGISTIC_L1_RATIO = None
+LOGISTIC_L1_RATIO = 0.5
 
 DECISION_THRESHOLD = 0.5
 POSITIVE_CLASS_LABEL = 1
@@ -88,6 +87,12 @@ FIGURE_HEIGHT = 6
 FIGURE_DPI = 150
 
 ARTIFACTS_DIRECTORY = Path("data/processed/logistic_regression_baseline")
+
+RUN_NAME = (
+    f"lr_penalty-{LOGISTIC_PENALTY}"
+    f"_c-{LOGISTIC_C:g}"
+    f"_solver-{LOGISTIC_SOLVER}"
+)
 
 CONFUSION_MATRIX_PATH = (ARTIFACTS_DIRECTORY / f"confusion_matrix_{RUN_NAME}.csv")
 ROC_CURVE_PATH = ARTIFACTS_DIRECTORY / f"roc_curve_{RUN_NAME}.png"
