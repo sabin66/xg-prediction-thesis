@@ -1,0 +1,20 @@
+{
+    "test_log_loss": 0.29764737336325114,
+    "test_brier_score": 0.08517299327552248,
+    "test_roc_auc": 0.7757521463232548,
+    "baseline_probability": 0.11791666666666667,
+    "baseline_log_loss": 0.3644303645533026,
+    "baseline_brier_score": 0.10464913194444443,
+    "train_samples": 2400,
+    "test_samples": 800,
+    "train_goal_rate": 0.11791666666666667,
+    "test_goal_rate": 0.11875,
+    "minimum_predicted_probability": 0.00385934571450918,
+    "maximum_predicted_probability": 0.9491038698697237,
+    "mean_predicted_probability": 0.11386591901684313,
+    "total_transformed_features": 31,
+    "active_features": 31,
+    "inactive_features": 0,
+    "active_features_ratio": 1.0,
+    "model_iterations": 23
+}
