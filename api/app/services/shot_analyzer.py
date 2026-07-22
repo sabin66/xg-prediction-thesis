@@ -236,6 +236,8 @@ class ShotAnalyzer:
         self,
         image: Path | str | np.ndarray,
         metadata: ShotMetadata | Mapping[str, Any],
+        *,
+        manual_ball_bbox: tuple[float, float, float, float] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(metadata, ShotMetadata):
             metadata = ShotMetadata.from_mapping(metadata)
@@ -252,10 +254,64 @@ class ShotAnalyzer:
                 details={"cause": str(exc)},
             ) from exc
 
-        detection_result = self.ball_detector.detect(frame)
-        detection = detection_result.selected
-        pixel_x, pixel_y = detection.center
-        issues: list[AnalysisIssue] = list(detection_result.warnings)
+        if manual_ball_bbox is None:
+            detection_result = self.ball_detector.detect(frame)
+            detection = detection_result.selected
+            pixel_x, pixel_y = detection.center
+            source = "automatic"
+            confidence: float | None = detection.confidence
+            bbox = list(detection.bbox)
+            center = list(detection.center)
+            bottom_center = list(detection.bottom_center)
+            detections_count = len(detection_result.detections)
+            issues: list[AnalysisIssue] = list(detection_result.warnings)
+        else:
+            try:
+                coordinates = np.asarray(
+                    manual_ball_bbox,
+                    dtype=np.float64,
+                )
+            except (TypeError, ValueError) as exc:
+                raise AnalysisError(
+                    IssueCode.INVALID_BALL_SELECTION,
+                    "The manual ball selection contains invalid coordinates.",
+                ) from exc
+
+            if coordinates.shape != (4,) or not np.isfinite(coordinates).all():
+                raise AnalysisError(
+                    IssueCode.INVALID_BALL_SELECTION,
+                    "The manual ball selection must contain four finite coordinates.",
+                    details={"bbox": list(manual_ball_bbox)},
+                )
+
+            x1, y1, x2, y2 = (float(value) for value in coordinates)
+            left, right = sorted((x1, x2))
+            top, bottom = sorted((y1, y2))
+            image_height, image_width = frame.shape[:2]
+
+            if not (
+                0.0 <= left < right <= float(image_width)
+                and 0.0 <= top < bottom <= float(image_height)
+            ):
+                raise AnalysisError(
+                    IssueCode.INVALID_BALL_SELECTION,
+                    "The manual ball selection must lie inside the image.",
+                    details={
+                        "bbox": [left, top, right, bottom],
+                        "image_width": image_width,
+                        "image_height": image_height,
+                    },
+                )
+
+            pixel_x = (left + right) / 2.0
+            pixel_y = (top + bottom) / 2.0
+            source = "manual"
+            confidence = None
+            bbox = [left, top, right, bottom]
+            center = [pixel_x, pixel_y]
+            bottom_center = [pixel_x, bottom]
+            detections_count = 0
+            issues = []
 
         try:
             world_x, world_y = pixel_to_world(
@@ -315,14 +371,15 @@ class ShotAnalyzer:
         return {
             "status": "success",
             "ball_detection": {
-                "confidence": detection.confidence,
-                "bbox": list(detection.bbox),
+                "source": source,
+                "confidence": confidence,
+                "bbox": bbox,
                 "pixel_x": pixel_x,
                 "pixel_y": pixel_y,
                 "position_point": "center",
-                "center": list(detection.center),
-                "bottom_center": list(detection.bottom_center),
-                "detections_count": len(detection_result.detections),
+                "center": center,
+                "bottom_center": bottom_center,
+                "detections_count": detections_count,
             },
             "position": {
                 "world_x": world_x,

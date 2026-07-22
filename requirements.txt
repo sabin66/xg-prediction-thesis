@@ -11,3 +11,10 @@ scipy==1.15.2
 shapely
 lsq-ellipse
 torch==2.3.1
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
+streamlit
+streamlit-image-coordinates==0.4.0
+Pillow

@@ -168,6 +168,7 @@ class ShotAnalyzerTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["prediction"]["xg"], 0.084)
+        self.assertEqual(result["ball_detection"]["source"], "automatic")
         self.assertEqual(result["ball_detection"]["position_point"], "center")
         self.assertEqual(result["warnings"], [])
         self.assertEqual(predictor.calls, 1)
@@ -178,6 +179,54 @@ class ShotAnalyzerTests(unittest.TestCase):
             predictor.last_record["angle_to_goal"],
             result["geometry"]["angle_to_goal"],
         )
+
+    def test_manual_ball_bbox_is_normalized_and_skips_detector(self) -> None:
+        detection = BallDetection.from_bbox((1, 1, 2, 2), 0.9)
+        detector = _FakeDetector(detection)
+        analyzer = ShotAnalyzer(
+            _FakeCalibrator(),
+            detector,
+            _FakePredictor(),
+        )
+
+        result = analyzer.analyze(
+            np.zeros((32, 32, 3), dtype=np.uint8),
+            VALID_METADATA,
+            manual_ball_bbox=(12.0, 14.0, 4.0, 6.0),
+        )
+
+        ball = result["ball_detection"]
+        self.assertEqual(ball["source"], "manual")
+        self.assertIsNone(ball["confidence"])
+        self.assertEqual(ball["bbox"], [4.0, 6.0, 12.0, 14.0])
+        self.assertEqual(ball["center"], [8.0, 10.0])
+        self.assertEqual(ball["bottom_center"], [8.0, 14.0])
+        self.assertEqual(ball["detections_count"], 0)
+        self.assertEqual(detector.calls, 0)
+
+    def test_manual_ball_bbox_outside_image_is_rejected(self) -> None:
+        detection = BallDetection.from_bbox((1, 1, 2, 2), 0.9)
+        detector = _FakeDetector(detection)
+        predictor = _FakePredictor()
+        analyzer = ShotAnalyzer(
+            _FakeCalibrator(),
+            detector,
+            predictor,
+        )
+
+        with self.assertRaises(AnalysisError) as context:
+            analyzer.analyze(
+                np.zeros((32, 32, 3), dtype=np.uint8),
+                VALID_METADATA,
+                manual_ball_bbox=(-1.0, 4.0, 10.0, 12.0),
+            )
+
+        self.assertEqual(
+            context.exception.code,
+            IssueCode.INVALID_BALL_SELECTION,
+        )
+        self.assertEqual(detector.calls, 0)
+        self.assertEqual(predictor.calls, 0)
 
     def test_outside_position_is_not_clipped(self) -> None:
         detection = BallDetection.from_bbox((998, 18, 1002, 22), 0.9)
