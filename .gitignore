@@ -1,1 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# MLflow
 mlruns/
+mlflow.db
+
+# Trained models
+api/models/*.pt
+api/models/*.joblib
+api/models/*.pkl
+
+# Generated vision results
+outputs/
+runs/
+
+# Local datasets
+data/vision/images/
+data/vision/videos/
+data/vision/annotations/
+
+# Ultralytics
+*.onnx
+*.engine
+
+# PnLCalib model weights
+api/models/pnlcalib/
+
+# Generated calibration results
+outputs/vision/*_pnlcalib*.png

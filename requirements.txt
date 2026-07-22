@@ -1,3 +1,7 @@
 pandas
 scikit-learn
 mlflow
+ultralytics
+huggingface-hub
+opencv-python
+numpy
