@@ -142,9 +142,11 @@ def handle_mouse_click(
         return
     world_x = world_homogeneous[0]/scale
     world_y = world_homogeneous[1]/scale
-
+    statsbomb_x = (world_x+52.5)/105 * 120
+    statsbomb_y = (world_y+34)/68 * 80
     print(f"Współrzędne jednorodne: {world_homogeneous}")
     print(f"Współrzędne boiska: X={world_x:.3f}, Y={world_y:.3f}")
+    print(f"Współrzędne StatsBomb: X_s={statsbomb_x:.3f}, Y_s={statsbomb_y:.3f}")
 
     _ = image
     _ = homography

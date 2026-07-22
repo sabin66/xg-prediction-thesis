@@ -11,6 +11,7 @@ mlflow.db
 api/models/*.pt
 api/models/*.joblib
 api/models/*.pkl
+!api/models/xg_logistic_regression.joblib
 
 # Generated vision results
 outputs/

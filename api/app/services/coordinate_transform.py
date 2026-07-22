@@ -1,0 +1,117 @@
+"""Coordinate transforms used by the vision-to-xG pipeline."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+import numpy as np
+
+
+PITCH_HALF_LENGTH_M = 52.5
+PITCH_HALF_WIDTH_M = 34.0
+PITCH_LENGTH_M = 105.0
+PITCH_WIDTH_M = 68.0
+
+STATSBOMB_LENGTH = 120.0
+STATSBOMB_WIDTH = 80.0
+
+GoalSide = Literal["left", "right"]
+
+
+def validate_homography(image_to_world: np.ndarray) -> np.ndarray:
+    """Return a validated float64 image-to-world homography."""
+
+    homography = np.asarray(image_to_world, dtype=np.float64)
+    if homography.shape != (3, 3):
+        raise ValueError(
+            "image_to_world must be a 3x3 matrix; "
+            f"received {homography.shape}."
+        )
+    if not np.isfinite(homography).all():
+        raise ValueError("image_to_world contains non-finite values.")
+    if abs(float(np.linalg.det(homography))) < 1e-12:
+        raise ValueError("image_to_world is singular.")
+    return homography
+
+
+def pixel_to_world(
+    pixel_x: float,
+    pixel_y: float,
+    image_to_world: np.ndarray,
+) -> tuple[float, float]:
+    """Project an image point onto the PnLCalib ground plane."""
+
+    if not np.isfinite([pixel_x, pixel_y]).all():
+        raise ValueError("Pixel coordinates must be finite.")
+
+    homography = validate_homography(image_to_world)
+    pixel = np.array([pixel_x, pixel_y, 1.0], dtype=np.float64)
+    world_homogeneous = homography @ pixel
+    scale = float(world_homogeneous[2])
+
+    if abs(scale) < 1e-12:
+        raise ValueError(
+            "The image point cannot be projected because its homogeneous "
+            "scale is too close to zero."
+        )
+
+    world_x = float(world_homogeneous[0] / scale)
+    world_y = float(world_homogeneous[1] / scale)
+    if not np.isfinite([world_x, world_y]).all():
+        raise ValueError("The projected world coordinates are not finite.")
+    return world_x, world_y
+
+
+def world_to_statsbomb(
+    world_x: float,
+    world_y: float,
+    goal_side: GoalSide,
+) -> tuple[float, float]:
+    """Convert centered PnLCalib metres to attacking StatsBomb coordinates.
+
+    The xG model always expects the attacked goal at ``x=120``.  For a goal
+    on the left, both axes are rotated by 180 degrees.  Values are deliberately
+    not clipped so calibration errors remain visible to callers.
+    """
+
+    if goal_side not in ("left", "right"):
+        raise ValueError("goal_side must be either 'left' or 'right'.")
+    if not np.isfinite([world_x, world_y]).all():
+        raise ValueError("World coordinates must be finite.")
+
+    if goal_side == "right":
+        statsbomb_x = (
+            (world_x + PITCH_HALF_LENGTH_M)
+            / PITCH_LENGTH_M
+            * STATSBOMB_LENGTH
+        )
+        statsbomb_y = (
+            (world_y + PITCH_HALF_WIDTH_M)
+            / PITCH_WIDTH_M
+            * STATSBOMB_WIDTH
+        )
+    else:
+        statsbomb_x = (
+            (PITCH_HALF_LENGTH_M - world_x)
+            / PITCH_LENGTH_M
+            * STATSBOMB_LENGTH
+        )
+        statsbomb_y = (
+            (PITCH_HALF_WIDTH_M - world_y)
+            / PITCH_WIDTH_M
+            * STATSBOMB_WIDTH
+        )
+
+    return float(statsbomb_x), float(statsbomb_y)
+
+
+def is_position_inside_pitch(
+    statsbomb_x: float,
+    statsbomb_y: float,
+) -> bool:
+    """Check StatsBomb pitch bounds without changing the coordinates."""
+
+    return (
+        0.0 <= statsbomb_x <= STATSBOMB_LENGTH
+        and 0.0 <= statsbomb_y <= STATSBOMB_WIDTH
+    )

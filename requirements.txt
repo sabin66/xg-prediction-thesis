@@ -1,7 +1,13 @@
 pandas
-scikit-learn
+scikit-learn==1.6.1
+joblib
 mlflow
 ultralytics
 huggingface-hub
-opencv-python
-numpy
+opencv-python==4.10.0.84
+numpy<2
+PyYAML
+scipy==1.15.2
+shapely
+lsq-ellipse
+torch==2.3.1
