@@ -1,0 +1,35 @@
+{
+    "logistic_regression": {
+        "test_log_loss": 0.283181480701967,
+        "test_brier_score": 0.08133091030120154,
+        "test_roc_auc": 0.7954073965713462
+    },
+    "xgboost": {
+        "test_log_loss": 0.2822367995363779,
+        "test_brier_score": 0.08124495353243948,
+        "test_roc_auc": 0.7972304985903491
+    },
+    "paired_bootstrap_xgb_minus_lr": {
+        "log_loss": {
+            "mean_difference": -0.0009552994425693173,
+            "ci_lower": -0.0022200276969890076,
+            "ci_upper": 0.00024374650304033018,
+            "probability_xgb_better": 0.931
+        },
+        "brier_score": {
+            "mean_difference": -8.87431953154973e-05,
+            "ci_lower": -0.0003739654682321413,
+            "ci_upper": 0.0001850390276747746,
+            "probability_xgb_better": 0.7295
+        },
+        "roc_auc": {
+            "mean_difference": 0.0018374064291256987,
+            "ci_lower": -0.0009012510215740397,
+            "ci_upper": 0.004650287086288076,
+            "probability_xgb_better": 0.9115
+        }
+    },
+    "bootstrap_n_resamples": 2000,
+    "bootstrap_confidence_level": 0.95,
+    "correlation_of_predictions": 0.9880697218429524
+}

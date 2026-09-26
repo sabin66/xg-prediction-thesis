@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping
@@ -11,7 +12,14 @@ from .errors import AnalysisError, IssueCode
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
-DEFAULT_MODEL_PATH = ROOT_DIR / "api" / "models" / "xg_logistic_regression.joblib"
+# XG_MODEL_PATH switches the model without code changes, e.g.
+# api/models/xg_logistic_regression.joblib for the logistic regression.
+DEFAULT_MODEL_PATH = Path(
+    os.environ.get(
+        "XG_MODEL_PATH",
+        ROOT_DIR / "api" / "models" / "xg_xgboost.joblib",
+    )
+)
 
 FEATURE_COLUMNS = (
     "minute",
@@ -37,16 +45,27 @@ NUMERIC_COLUMNS = (
 )
 POSITIVE_CLASS_LABEL = 1
 
+# Final pipeline step class name -> model name reported by the API.
+MODEL_NAMES = {
+    "LogisticRegression": "logistic_regression",
+    "XGBClassifier": "xgboost",
+}
+
 
 class XGPredictor:
     """Validate model inputs and return P(is_goal=1)."""
-
-    model_name = "logistic_regression"
 
     def __init__(self, model_path: Path | str = DEFAULT_MODEL_PATH) -> None:
         self.model_path = Path(model_path).resolve()
         self.pipeline = self._load_pipeline()
         self.positive_class_index = self._validate_pipeline()
+        self.model_name = self._resolve_model_name()
+
+    def _resolve_model_name(self) -> str:
+        steps = getattr(self.pipeline, "steps", None)
+        estimator = steps[-1][1] if steps else self.pipeline
+        class_name = type(estimator).__name__
+        return MODEL_NAMES.get(class_name, class_name)
 
     def _load_pipeline(self) -> Any:
         if not self.model_path.is_file():

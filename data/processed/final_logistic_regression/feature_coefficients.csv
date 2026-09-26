@@ -1,32 +1,32 @@
 feature,coefficient,absolute_coefficient,is_active
-numeric__distance_to_goal,-0.7371856741921081,0.7371856741921081,True
-categorical__shot_type_Open Play,-0.6549385681851048,0.6549385681851048,True
-categorical__shot_body_part_Head,-0.6097144035374717,0.6097144035374717,True
-categorical__shot_type_Penalty,0.5892355518448877,0.5892355518448877,True
-categorical__play_pattern_From Corner,-0.5804113727639745,0.5804113727639745,True
-categorical__play_pattern_Other,0.4776664342088208,0.4776664342088208,True
-categorical__shot_technique_Lob,0.4705304779933818,0.4705304779933818,True
-numeric__angle_to_goal,0.46164434737859866,0.46164434737859866,True
-categorical__shot_body_part_Left Foot,0.41781195976211116,0.41781195976211116,True
-categorical__shot_body_part_Right Foot,0.37076340606772396,0.37076340606772396,True
-categorical__play_pattern_From Counter,0.33521866026231534,0.33521866026231534,True
-binary__under_pressure,-0.2560023728140501,0.2560023728140501,True
-categorical__play_pattern_From Free Kick,-0.2161535150269811,0.2161535150269811,True
-categorical__shot_body_part_Other,-0.1862234569039587,0.1862234569039587,True
-categorical__shot_technique_Half Volley,-0.1847831139487277,0.1847831139487277,True
-categorical__shot_technique_Backheel,-0.17836184171124378,0.17836184171124378,True
-categorical__shot_technique_Normal,0.165297891028697,0.165297891028697,True
-categorical__shot_technique_Overhead Kick,-0.1425449847317798,0.1425449847317798,True
-categorical__play_pattern_From Throw In,-0.1284901968207923,0.1284901968207923,True
-categorical__play_pattern_Regular Play,-0.12167611309040234,0.12167611309040234,True
-categorical__play_pattern_From Goal Kick,0.11814820018744104,0.11814820018744104,True
-categorical__shot_technique_Volley,-0.11015193537709883,0.11015193537709883,True
-categorical__play_pattern_From Keeper,0.10410285737384949,0.10410285737384949,True
-numeric__x,0.09452131845096583,0.09452131845096583,True
-numeric__minute,0.0651415866423488,0.0651415866423488,True
-categorical__shot_type_Free Kick,0.05958596067656917,0.05958596067656917,True
-numeric__second,0.057563270339966464,0.057563270339966464,True
-numeric__y,0.04622025413934866,0.04622025413934866,True
-categorical__shot_technique_Diving Header,-0.027348987864824027,0.027348987864824027,True
-categorical__play_pattern_From Kick Off,0.004232551058129199,0.004232551058129199,True
-categorical__shot_type_Corner,-0.0012454389479467775,0.0012454389479467775,True
+categorical__shot_type_Corner,3.477002944167106,3.477002944167106,True
+categorical__shot_type_Open Play,-2.0001231483234867,2.0001231483234867,True
+numeric__distance_to_goal,-1.6202204628640167,1.6202204628640167,True
+categorical__shot_technique_Lob,1.4549938134441658,1.4549938134441658,True
+categorical__shot_body_part_Head,-1.179347679966569,1.179347679966569,True
+categorical__shot_technique_Overhead Kick,-1.1724928266830728,1.1724928266830728,True
+categorical__shot_technique_Diving Header,1.1383364038250905,1.1383364038250905,True
+categorical__shot_technique_Backheel,-1.0950794040976126,1.0950794040976126,True
+categorical__shot_type_Free Kick,-1.0442351067926574,1.0442351067926574,True
+categorical__play_pattern_From Corner,-0.49196498355149776,0.49196498355149776,True
+numeric__x,-0.4675482051514155,0.4675482051514155,True
+categorical__play_pattern_From Counter,0.4050724234778528,0.4050724234778528,True
+categorical__shot_body_part_Other,-0.4011533362520622,0.4011533362520622,True
+categorical__shot_body_part_Right Foot,0.37523138715713605,0.37523138715713605,True
+categorical__shot_body_part_Left Foot,0.3681704934990178,0.3681704934990178,True
+numeric__angle_to_goal,0.35603099911231983,0.35603099911231983,True
+categorical__shot_technique_Normal,0.3040452506327656,0.3040452506327656,True
+categorical__shot_technique_Half Volley,-0.28320151136214644,0.28320151136214644,True
+categorical__shot_technique_Volley,-0.26686094724051235,0.26686094724051235,True
+binary__under_pressure,-0.21201585120526564,0.21201585120526564,True
+categorical__play_pattern_From Kick Off,-0.059516746788467856,0.059516746788467856,True
+categorical__play_pattern_From Free Kick,-0.05367903588711093,0.05367903588711093,True
+categorical__play_pattern_Regular Play,0.04277343107995646,0.04277343107995646,True
+categorical__play_pattern_From Throw In,-0.035844966326061274,0.035844966326061274,True
+numeric__y,-0.011336922677250288,0.011336922677250288,True
+numeric__minute,-0.009546309938020497,0.009546309938020497,True
+categorical__play_pattern_From Keeper,0.0065099867460129265,0.0065099867460129265,True
+categorical__play_pattern_Other,0.005626309683948422,0.005626309683948422,True
+numeric__second,0.0028482168570095976,0.0028482168570095976,True
+categorical__shot_type_Penalty,0.0,0.0,False
+categorical__play_pattern_From Goal Kick,0.0,0.0,False

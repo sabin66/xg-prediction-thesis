@@ -65,9 +65,9 @@ ONE_HOT_DROP = None
 ONE_HOT_HANDLE_UNKNOWN = "ignore"
 
 # Najlepsza konfiguracja wybrana na podstawie walidacji krzyżowej.
-LOGISTIC_PENALTY = "l2"
-LOGISTIC_C = 0.1
-LOGISTIC_SOLVER = "lbfgs"
+LOGISTIC_PENALTY = "elasticnet"
+LOGISTIC_C = 10
+LOGISTIC_SOLVER = "saga"
 LOGISTIC_MAX_ITER = 5000
 LOGISTIC_TOL = 1e-4
 LOGISTIC_CLASS_WEIGHT = None
@@ -76,6 +76,8 @@ LOGISTIC_RANDOM_STATE = 29
 
 DECISION_THRESHOLD = 0.5
 POSITIVE_CLASS_LABEL = 1
+
+LOGISTIC_L1_RATIO = 0.9
 
 # Współczynnik jest uznawany za aktywny,
 # gdy jego wartość bezwzględna przekracza ten próg.
@@ -92,7 +94,12 @@ RUN_NAME = (
     f"final_lr"
     f"_penalty-{LOGISTIC_PENALTY}"
     f"_c-{LOGISTIC_C:g}"
-    f"_solver-{LOGISTIC_SOLVER}"
+    + (
+        f"_l1ratio-{LOGISTIC_L1_RATIO:g}"
+        if LOGISTIC_PENALTY == "elasticnet"
+        else ""
+    )
+    + f"_solver-{LOGISTIC_SOLVER}"
     f"_split-{FINAL_SPLIT_RANDOM_STATE}"
 )
 
@@ -167,16 +174,21 @@ def create_preprocessor() -> ColumnTransformer:
 
 
 def create_final_pipeline() -> Pipeline:
-    model = LogisticRegression(
-        penalty=LOGISTIC_PENALTY,
-        C=LOGISTIC_C,
-        solver=LOGISTIC_SOLVER,
-        max_iter=LOGISTIC_MAX_ITER,
-        tol=LOGISTIC_TOL,
-        class_weight=LOGISTIC_CLASS_WEIGHT,
-        fit_intercept=LOGISTIC_FIT_INTERCEPT,
-        random_state=LOGISTIC_RANDOM_STATE
-    )
+    model_parameters = {
+        "penalty": LOGISTIC_PENALTY,
+        "C": LOGISTIC_C,
+        "solver": LOGISTIC_SOLVER,
+        "max_iter": LOGISTIC_MAX_ITER,
+        "tol": LOGISTIC_TOL,
+        "class_weight": LOGISTIC_CLASS_WEIGHT,
+        "fit_intercept": LOGISTIC_FIT_INTERCEPT,
+        "random_state": LOGISTIC_RANDOM_STATE
+    }
+
+    if LOGISTIC_PENALTY == "elasticnet":
+        model_parameters["l1_ratio"] = LOGISTIC_L1_RATIO
+
+    model = LogisticRegression(**model_parameters)
 
     return Pipeline(
         steps=[
@@ -210,8 +222,6 @@ X_test = X.loc[test_indices].copy()
 y_train = y.loc[train_indices].copy()
 y_test = y.loc[test_indices].copy()
 
-# Zapis dokładnie tego samego podziału, aby późniejsze modele
-# zostały ocenione na identycznych obserwacjach.
 split_indices = pd.DataFrame(
     {
         "row_index": np.concatenate(
@@ -273,8 +283,6 @@ with mlflow.start_run(run_name=RUN_NAME):
         labels=[0, 1]
     )
 
-    # Naiwny baseline: każdy strzał dostaje prawdopodobieństwo
-    # równe częstości goli w zbiorze treningowym.
     baseline_probability = float(y_train.mean())
 
     baseline_proba = np.full(
@@ -514,6 +522,8 @@ with mlflow.start_run(run_name=RUN_NAME):
     print("---------------------------------")
     print(f"Penalty: {LOGISTIC_PENALTY}")
     print(f"C: {LOGISTIC_C}")
+    if LOGISTIC_PENALTY == "elasticnet":
+        print(f"L1 ratio: {LOGISTIC_L1_RATIO}")
     print(f"Solver: {LOGISTIC_SOLVER}")
     print(f"Train samples: {len(X_train)}")
     print(f"Test samples: {len(X_test)}")
@@ -552,6 +562,11 @@ with mlflow.start_run(run_name=RUN_NAME):
 
             "logistic_penalty": LOGISTIC_PENALTY,
             "logistic_c": LOGISTIC_C,
+            "logistic_l1_ratio": (
+                LOGISTIC_L1_RATIO
+                if LOGISTIC_PENALTY == "elasticnet"
+                else "None"
+            ),
             "logistic_solver": LOGISTIC_SOLVER,
             "logistic_max_iter": LOGISTIC_MAX_ITER,
             "logistic_tol": LOGISTIC_TOL,

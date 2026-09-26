@@ -126,7 +126,7 @@ def render_metadata_form() -> tuple[bool, dict[str, str]]:
                 "Shot technique",
                 SHOT_TECHNIQUES,
             )
-            play_pattern = st.selectbox("Play pattern", PLAY_PATTERNS)
+            play_pattern = st.radio("Play pattern", PLAY_PATTERNS)
             under_pressure = st.checkbox("Under pressure")
             submitted = st.form_submit_button("Analyze shot")
 
