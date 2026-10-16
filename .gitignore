@@ -31,3 +31,9 @@ api/models/pnlcalib/
 
 # Generated calibration results
 outputs/vision/*_pnlcalib*.png
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
