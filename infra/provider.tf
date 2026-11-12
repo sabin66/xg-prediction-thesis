@@ -1,5 +1,14 @@
 terraform {
-  required_version = "~> 1.17"
+  required_version = "~> 1.11"
+
+  backend "s3" {
+    bucket       = "xg-prediction-tfstate-1086"
+    key          = "xg-prediction/main.tfstate"
+    region       = "eu-north-1"
+    profile      = "xg-dev-tf"
+    use_lockfile = true
+    encrypt      = true
+  }
   required_providers {
     aws = {
       source  = "hashicorp/aws"
