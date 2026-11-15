@@ -1,32 +1,32 @@
 feature,importance,importance_type,is_active
-categorical__shot_type_Penalty,0.23351197,gain,True
-categorical__play_pattern_Other,0.178116,gain,True
-numeric__angle_to_goal,0.14820242,gain,True
-categorical__shot_body_part_Head,0.09266819,gain,True
-numeric__distance_to_goal,0.08401559,gain,True
-categorical__play_pattern_From Corner,0.038414873,gain,True
-categorical__shot_type_Open Play,0.027495015,gain,True
-binary__under_pressure,0.022601416,gain,True
-categorical__shot_technique_Lob,0.021482373,gain,True
-categorical__shot_technique_Normal,0.020900518,gain,True
-categorical__play_pattern_From Counter,0.018689865,gain,True
-categorical__shot_type_Free Kick,0.017002828,gain,True
-numeric__x,0.016972873,gain,True
-categorical__shot_technique_Diving Header,0.009899446,gain,True
-categorical__shot_technique_Overhead Kick,0.008947118,gain,True
-categorical__play_pattern_Regular Play,0.007393934,gain,True
-categorical__shot_technique_Backheel,0.006800544,gain,True
-categorical__shot_body_part_Left Foot,0.0060496964,gain,True
-numeric__second,0.006036034,gain,True
-numeric__minute,0.0056880866,gain,True
-numeric__y,0.005358066,gain,True
-categorical__play_pattern_From Free Kick,0.0051986417,gain,True
-categorical__shot_technique_Half Volley,0.0051376396,gain,True
-categorical__shot_body_part_Right Foot,0.005050894,gain,True
-categorical__shot_body_part_Other,0.0049754106,gain,True
-categorical__play_pattern_From Throw In,0.0033905932,gain,True
+categorical__play_pattern_Other,0.33302623,gain,True
+numeric__angle_to_goal,0.12989236,gain,True
+categorical__shot_type_Penalty,0.12424694,gain,True
+numeric__distance_to_goal,0.07786305,gain,True
+categorical__shot_body_part_Head,0.069958866,gain,True
+categorical__play_pattern_From Corner,0.035186026,gain,True
+categorical__shot_type_Open Play,0.030407581,gain,True
+binary__under_pressure,0.026505824,gain,True
+categorical__shot_technique_Lob,0.02000423,gain,True
+categorical__shot_technique_Volley,0.016467728,gain,True
+categorical__play_pattern_From Counter,0.01624163,gain,True
+categorical__shot_technique_Normal,0.015126936,gain,True
+categorical__shot_technique_Half Volley,0.014216146,gain,True
+numeric__x,0.0127439825,gain,True
+categorical__shot_type_Free Kick,0.012583736,gain,True
+categorical__shot_body_part_Right Foot,0.008147567,gain,True
+categorical__shot_technique_Overhead Kick,0.007889701,gain,True
+categorical__shot_technique_Backheel,0.0068191458,gain,True
+categorical__play_pattern_From Free Kick,0.005743681,gain,True
+categorical__shot_technique_Diving Header,0.00565563,gain,True
+categorical__shot_body_part_Other,0.0056472807,gain,True
+numeric__second,0.0051253918,gain,True
+numeric__minute,0.0048808386,gain,True
+categorical__play_pattern_Regular Play,0.0046107536,gain,True
+categorical__play_pattern_From Throw In,0.0039616767,gain,True
+numeric__y,0.003645216,gain,True
+categorical__play_pattern_From Goal Kick,0.003401841,gain,True
 categorical__shot_type_Corner,0.0,gain,False
-categorical__shot_technique_Volley,0.0,gain,False
-categorical__play_pattern_From Goal Kick,0.0,gain,False
+categorical__shot_body_part_Left Foot,0.0,gain,False
 categorical__play_pattern_From Keeper,0.0,gain,False
 categorical__play_pattern_From Kick Off,0.0,gain,False

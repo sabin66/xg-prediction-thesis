@@ -5,31 +5,31 @@
         "test_roc_auc": 0.7954073965713462
     },
     "xgboost": {
-        "test_log_loss": 0.2822367995363779,
-        "test_brier_score": 0.08124495353243948,
-        "test_roc_auc": 0.7972304985903491
+        "test_log_loss": 0.282206416277275,
+        "test_brier_score": 0.08128103048163327,
+        "test_roc_auc": 0.7975305138750706
     },
     "paired_bootstrap_xgb_minus_lr": {
         "log_loss": {
-            "mean_difference": -0.0009552994425693173,
-            "ci_lower": -0.0022200276969890076,
-            "ci_upper": 0.00024374650304033018,
-            "probability_xgb_better": 0.931
+            "mean_difference": -0.000982330625793182,
+            "ci_lower": -0.0023127876635725447,
+            "ci_upper": 0.0002581792822857906,
+            "probability_xgb_better": 0.9355
         },
         "brier_score": {
-            "mean_difference": -8.87431953154973e-05,
-            "ci_lower": -0.0003739654682321413,
-            "ci_upper": 0.0001850390276747746,
-            "probability_xgb_better": 0.7295
+            "mean_difference": -5.2570688350427385e-05,
+            "ci_lower": -0.00033829679505812033,
+            "ci_upper": 0.00021896186201237307,
+            "probability_xgb_better": 0.6385
         },
         "roc_auc": {
-            "mean_difference": 0.0018374064291256987,
-            "ci_lower": -0.0009012510215740397,
-            "ci_upper": 0.004650287086288076,
-            "probability_xgb_better": 0.9115
+            "mean_difference": 0.002124266682152518,
+            "ci_lower": -0.0006554748828216466,
+            "ci_upper": 0.00498318545161645,
+            "probability_xgb_better": 0.9325
         }
     },
     "bootstrap_n_resamples": 2000,
     "bootstrap_confidence_level": 0.95,
-    "correlation_of_predictions": 0.9880697218429524
+    "correlation_of_predictions": 0.9880452212490439
 }

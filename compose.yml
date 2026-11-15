@@ -5,6 +5,10 @@ services:
       dockerfile: api/Dockerfile
     ports:
      - '8000:8000'
+    # Local runs use the weights on disk. In AWS, drop this mount and set
+    # MODEL_S3_BUCKET (plus AWS_REGION) so the container pulls them from S3.
+    volumes:
+     - ./api/models:/usr/local/app/api/models
     healthcheck:
       test: ["CMD","python", "-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s

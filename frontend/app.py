@@ -111,7 +111,7 @@ def render_metadata_form() -> tuple[bool, dict[str, str]]:
             minute = st.number_input(
                 "Minute",
                 min_value=0,
-                max_value=180,
+                max_value=130,
                 step=1,
             )
             second = st.number_input(

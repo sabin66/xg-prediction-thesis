@@ -17,5 +17,8 @@ mlflow.db
 /api/tests
 /api/models/Model
 /api/models/.cache
-/api/models/yolo-football-pitch-detection.pt
+# Weights come from S3 at container start (api/fetch_models.py)
+/api/models/pnlcalib
+/api/models/*.pt
+/api/models/*.joblib
 /third_party/PnLCalib/.git

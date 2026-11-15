@@ -2,3 +2,4 @@ httpx
 streamlit>=1.53.0,<1.61.0
 streamlit-image-coordinates==0.4.0
 Pillow
+starlette>=0.27.0,<1.8.0
