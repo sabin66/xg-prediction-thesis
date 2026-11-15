@@ -193,7 +193,7 @@ Jeżeli nie przekazano ręcznego prostokąta, `BallDetector`:
 4. Sortuje kandydatów malejąco po confidence i wybiera pierwszego.
 5. Zwraca ostrzeżenia, gdy wykryto wiele piłek, kilku kandydatów ma podobną pewność lub pewność wybranego wyniku jest mniejsza niż `0.25`.
 
-Brak detekcji jest błędem terminalnym `BALL_NOT_DETECTED`. Ostrzeżenia nie zatrzymują predykcji.
+Brak detekcji kończy request błędem `BALL_NOT_DETECTED` (frontend proponuje wtedy ręczne wskazanie piłki, patrz 5.7). Ostrzeżenia nie zatrzymują predykcji.
 
 Do dalszych obliczeń używany jest **środek bounding boxa**. Dolny środek jest obliczany i zwracany diagnostycznie, ale nie wpływa na pozycję ani xG.
 
@@ -210,6 +210,8 @@ Gdy żądanie zawiera cztery współrzędne:
 Nieprawidłowy prostokąt zwraca `INVALID_BALL_SELECTION` i HTTP 422.
 
 W interfejsie ręczna korekta jest procesem dwuetapowym. Najpierw wykonywana jest pełna analiza automatyczna. Użytkownik może ją zaakceptować albo narysować czerwony prostokąt. Po zaakceptowaniu korekty frontend wysyła drugi pełny request z tym samym obrazem i metadanymi oraz ręcznym bbox. Drugi request ponownie kalibruje kamerę i przelicza xG, ale pomija YOLO.
+
+Jeśli pierwszy request kończy się błędem `BALL_NOT_DETECTED`, frontend nie przerywa analizy: pokazuje obraz bez zielonego prostokąta, ostrzeżenie o braku detekcji i to samo narzędzie zaznaczania. Przycisk akceptacji detekcji automatycznej jest wtedy nieaktywny, a po narysowaniu prostokąta wysyłany jest request z ręcznym bbox. Pozostałe błędy API są wyświetlane jako komunikat i kończą analizę.
 
 ### 5.8. Transformacja współrzędnych
 

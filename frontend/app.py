@@ -101,6 +101,20 @@ def display_request_error(error: httpx.HTTPError, action: str) -> None:
         st.error(f"Could not connect to the API: {error}")
 
 
+def is_ball_not_detected(error: httpx.HTTPError) -> bool:
+    """Tell whether the API rejected the frame only for lack of a ball detection."""
+
+    if not isinstance(error, httpx.HTTPStatusError):
+        return False
+    try:
+        payload = error.response.json()
+    except ValueError:
+        return False
+    if not isinstance(payload, dict) or not isinstance(payload.get("error"), dict):
+        return False
+    return payload["error"].get("code") == "BALL_NOT_DETECTED"
+
+
 def render_metadata_form() -> tuple[bool, dict[str, str]]:
     """Render shot inputs and return API-ready form values."""
 
@@ -145,13 +159,15 @@ def render_metadata_form() -> tuple[bool, dict[str, str]]:
 
 def store_initial_analysis(
     *,
-    result: dict[str, Any],
+    result: dict[str, Any] | None,
     image_name: str,
     image_bytes: bytes,
     image_type: str,
     metadata: dict[str, str],
 ) -> None:
-    """Store everything needed to verify or correct one analysis."""
+    """Store everything needed to verify or correct one analysis.
+
+    A result of None means automatic detection found no ball."""
 
     clear_analysis_state()
     st.session_state["analysis_result"] = result
@@ -169,14 +185,15 @@ def load_rgb_image(image_bytes: bytes) -> Image.Image:
 
 def build_annotated_image(
     image_bytes: bytes,
-    automatic_bbox: list[float],
+    automatic_bbox: list[float] | None,
     manual_bbox: list[float] | None,
 ) -> Image.Image:
-    """Draw automatic and optional manual ball selections."""
+    """Draw the automatic and manual ball selections that exist."""
 
     annotated_image = load_rgb_image(image_bytes)
     draw = ImageDraw.Draw(annotated_image)
-    draw.rectangle(automatic_bbox, outline="lime", width=4)
+    if automatic_bbox is not None:
+        draw.rectangle(automatic_bbox, outline="lime", width=4)
     if manual_bbox is not None:
         draw.rectangle(manual_bbox, outline="red", width=4)
     return annotated_image
@@ -219,7 +236,7 @@ def render_detection_verification() -> None:
 
     result = st.session_state["analysis_result"]
     image_bytes = st.session_state["image_bytes"]
-    automatic_bbox = result["ball_detection"]["bbox"]
+    automatic_bbox = None if result is None else result["ball_detection"]["bbox"]
     manual_bbox = st.session_state.get("manual_bbox")
     annotated_image = build_annotated_image(
         image_bytes,
@@ -227,11 +244,18 @@ def render_detection_verification() -> None:
         manual_bbox,
     )
 
-    st.subheader("Verify ball detection")
-    st.caption(
-        "Green rectangle: automatic detection. "
-        "Drag a new rectangle if the detection is incorrect."
-    )
+    if result is None:
+        st.subheader("Mark the ball manually")
+        st.warning(
+            "The ball was not detected automatically. "
+            "Drag a rectangle around the ball to continue."
+        )
+    else:
+        st.subheader("Verify ball detection")
+        st.caption(
+            "Green rectangle: automatic detection. "
+            "Drag a new rectangle if the detection is incorrect."
+        )
     selection = streamlit_image_coordinates(
         annotated_image,
         key=(
@@ -262,6 +286,7 @@ def render_detection_verification() -> None:
     with accept_column:
         accept_automatic = st.button(
             "Accept automatic detection",
+            disabled=result is None,
             use_container_width=True,
         )
     with manual_column:
@@ -291,8 +316,9 @@ def render_detection_verification() -> None:
             st.session_state["final_result"] = corrected_result
             st.success("Manual selection accepted.")
 
-    with st.expander("Automatic API response"):
-        st.json(result)
+    if result is not None:
+        with st.expander("Automatic API response"):
+            st.json(result)
 
 
 def render_final_result() -> None:
@@ -370,7 +396,16 @@ def main() -> None:
                         metadata=metadata,
                     )
             except httpx.HTTPError as error:
-                display_request_error(error, "Analysis")
+                if is_ball_not_detected(error):
+                    store_initial_analysis(
+                        result=None,
+                        image_name=uploaded_file.name,
+                        image_bytes=image_bytes,
+                        image_type=uploaded_file.type,
+                        metadata=metadata,
+                    )
+                else:
+                    display_request_error(error, "Analysis")
             else:
                 store_initial_analysis(
                     result=result,
