@@ -17,7 +17,7 @@ mlflow.db
 /api/tests
 /api/models/Model
 /api/models/.cache
-# Weights come from S3 at container start (api/fetch_models.py)
+# Weights are not baked into the image; compose mounts ./api/models
 /api/models/pnlcalib
 /api/models/*.pt
 /api/models/*.joblib

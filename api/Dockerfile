@@ -16,6 +16,4 @@ COPY third_party/PnLCalib ./third_party/PnLCalib
 
 EXPOSE 8000
 
-# Weights are not baked into the image; fetch_models pulls them from S3
-# when MODEL_S3_BUCKET is set (see api/fetch_models.py).
-CMD ["sh","-c","python -m api.fetch_models && exec uvicorn api.app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["uvicorn","api.app.main:app","--host","0.0.0.0","--port","8000"]
