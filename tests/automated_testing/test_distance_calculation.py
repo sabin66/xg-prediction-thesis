@@ -29,7 +29,8 @@ class TestDistanceCalculation:
 
     @staticmethod
     def parse_filename(image_path: Path) -> tuple[str, str]:
-        return image_path.stem.split("_")[0], image_path.stem.split("_")[1]
+        split_image_name = image_path.stem.split("_")
+        return split_image_name[0], split_image_name[1]
 
     @staticmethod
     def statsbomb_to_meters(statsbomb_x, statsbomb_y) -> tuple[float, float]:
