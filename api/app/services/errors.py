@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum
 from typing import Any, Mapping
 
 
-class IssueCode(StrEnum):
+class IssueCode(str, Enum):
     """Stable machine-readable codes returned by the analysis pipeline."""
 
     CALIBRATION_FAILED = "CALIBRATION_FAILED"
