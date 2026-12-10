@@ -9,10 +9,12 @@ def create_pathlist():
     return Path(__file__).parent.glob("*/*.png")
 
 def create_list_of_paths(paths: Generator[Path, None, None]):
-    return list(sorted(paths))
+    return sorted(paths)
 
 class TestDistanceCalculation:
     ERROR_MARGIN = 2
+    MAX_DISTANCE_M = 35
+    VALID_SIDES = {"left", "right"}
     METADATA = {
     "minute": 53,
     "second": 24,
@@ -34,6 +36,8 @@ class TestDistanceCalculation:
     def collector(cls):
         values = []
         yield values
+        if len(values) == 0:
+            return
         expected, predicted = zip(*values)
         mse = mean_squared_error(expected, predicted)
         mae = mean_absolute_error(expected, predicted)
@@ -42,18 +46,29 @@ class TestDistanceCalculation:
               f"\nMAE : {mae:.3f} m"
               f"\nRMSE : {rmse:.3f} m")
 
-    @staticmethod
-    def parse_filename(image_path: Path) -> tuple[str, str]:
+    @classmethod
+    def parse_filename(cls, image_path: Path) -> tuple[str, float]:
         split_image_name = image_path.stem.split("_")
-        return split_image_name[0], split_image_name[1]
+        if len(split_image_name) != 2:
+            raise ValueError(f"Expected 2 values after splitting a filename, got {len(split_image_name)}")
+        side, distance = split_image_name
+        if side.lower() not in cls.VALID_SIDES:
+            raise ValueError("Side should be 'right' or 'left'.")
+        try:
+            distance = float(distance)
+        except ValueError:
+            raise ValueError("Distance should be int or decimal.")
+        if distance <= 0 or distance > cls.MAX_DISTANCE_M or not math.isfinite(distance):
+            raise ValueError("Invalid distance value.")
+        return side, distance
 
     @staticmethod
-    def statsbomb_to_meters(statsbomb_x, statsbomb_y) -> list[float]:
-        return [(120-statsbomb_x)*105/120, (40-statsbomb_y)*68/80]
+    def statsbomb_to_meters(statsbomb_x, statsbomb_y) -> tuple[float, float]:
+        return (120-statsbomb_x)*105/120, (40-statsbomb_y)*68/80
 
     @staticmethod
     def calculate_distance(x, y):
-        return round(math.hypot(x,y),2)
+        return math.hypot(x,y)
     
     @pytest.mark.parametrize("image_path",
     create_list_of_paths(create_pathlist())
@@ -63,7 +78,7 @@ class TestDistanceCalculation:
         data = analyzer.analyze(image=image_path, metadata={**self.METADATA, "goal_side": side})
         meters_x, meters_y = self.statsbomb_to_meters(data["position"]["statsbomb_x"], data["position"]["statsbomb_y"])
         distance_analyzer = self.calculate_distance(x=meters_x, y=meters_y)
-        error = distance_analyzer - float(distance)
-        collector.append([float(distance), distance_analyzer])
+        error = distance_analyzer - distance
+        collector.append([distance, distance_analyzer])
         print("Difference between actual and expected distance: ", abs(error))
         assert abs(error) < self.ERROR_MARGIN , f"Difference between actual and expected distance is greater than {self.ERROR_MARGIN} meters."
