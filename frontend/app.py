@@ -12,6 +12,9 @@ from streamlit_image_coordinates import streamlit_image_coordinates
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
 ANALYSIS_TIMEOUT_SECONDS = 120.0
+# One StatsBomb pitch unit is one yard; must match
+# api/app/services/coordinate_transform.py.
+METERS_PER_STATSBOMB_UNIT = 0.9144
 
 BODY_PARTS = ("Head", "Left Foot", "Right Foot", "Other")
 SHOT_TYPES = ("Corner", "Free Kick", "Open Play", "Penalty")
@@ -326,11 +329,12 @@ def render_final_result() -> None:
 
     result = st.session_state["final_result"]
     st.subheader("Final prediction")
-    diff_x = (120-result["position"]["statsbomb_x"])*105/120
-    diff_y = (40-result["position"]["statsbomb_y"])*68/80
+    distance_m = (
+        result["geometry"]["distance_to_goal"] * METERS_PER_STATSBOMB_UNIT
+    )
     col1,col2,col3 = st.columns(3)
     col1.metric("xG Value",round(result["prediction"]["xg"],4),border=True)
-    col2.metric("Distance [m]",round(math.hypot(diff_x,diff_y),2),border=True)
+    col2.metric("Distance [m]",round(distance_m,2),border=True)
     col3.metric("Shot angle [°]",round(math.degrees(result["geometry"]["angle_to_goal"]),3),border=True)
     col4,col5,col6,col7 = st.columns(4)
     col4.metric("StatsBomb X position ",round(result["position"]["statsbomb_x"],2),border=True)

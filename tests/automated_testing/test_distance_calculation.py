@@ -1,7 +1,9 @@
 import math
 import pytest
+import csv
 from pathlib import Path
 from collections.abc import Generator
+from api.app.services.coordinate_transform import statsbomb_goal_offset_m
 from api.app.services.shot_analyzer import build_default_analyzer
 from sklearn.metrics import mean_squared_error, mean_absolute_error, root_mean_squared_error, max_error
 
@@ -66,7 +68,7 @@ class TestDistanceCalculation:
 
     @staticmethod
     def goal_offset_in_meters(statsbomb_x, statsbomb_y) -> tuple[float, float]:
-        return (120-statsbomb_x)*105/120, (40-statsbomb_y)*68/80
+        return statsbomb_goal_offset_m(statsbomb_x, statsbomb_y)
 
     @staticmethod
     def calculate_distance(x, y):

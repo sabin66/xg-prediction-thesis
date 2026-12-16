@@ -100,14 +100,11 @@ def main() -> None:
 def distance_to_goal_m(shots: pd.DataFrame) -> pd.Series:
     """Odległość od środka bramki w metrach.
 
-    To samo liniowe odwzorowanie co w api/app/services/coordinate_transform.py:
-    boisko StatsBomb 120 x 80 jednostek -> 105 x 68 m. Skale osi są różne
-    (0,875 i 0,85 m na jednostkę), więc odległość trzeba policzyć dla każdego
-    strzału osobno, a nie przeskalować gotową medianę.
+    Jednostka boiska StatsBomb to jard (punkt karny 12 jednostek od bramki),
+    tak samo jak w api/app/services/coordinate_transform.py, więc wystarczy
+    przeliczyć odległość w jednostkach na metry: 1 jednostka = 0,9144 m.
     """
-    dx = (120.0 - shots["x"]) * (105.0 / 120.0)
-    dy = (40.0 - shots["y"]) * (68.0 / 80.0)
-    return (dx ** 2 + dy ** 2) ** 0.5
+    return shots["distance_to_goal"] * 0.9144
 
 
 def build_goal_summary(shots: pd.DataFrame) -> pd.DataFrame:

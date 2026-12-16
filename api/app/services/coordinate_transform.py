@@ -6,14 +6,13 @@ from typing import Literal
 
 import numpy as np
 
-
 PITCH_HALF_LENGTH_M = 52.5
-PITCH_HALF_WIDTH_M = 34.0
-PITCH_LENGTH_M = 105.0
-PITCH_WIDTH_M = 68.0
 
 STATSBOMB_LENGTH = 120.0
 STATSBOMB_WIDTH = 80.0
+STATSBOMB_GOAL_X = 120.0
+STATSBOMB_GOAL_Y = 40.0
+METERS_PER_STATSBOMB_UNIT = 0.9144
 
 GoalSide = Literal["left", "right"]
 
@@ -69,9 +68,11 @@ def world_to_statsbomb(
 ) -> tuple[float, float]:
     """Convert centered PnLCalib metres to attacking StatsBomb coordinates.
 
-    The xG model always expects the attacked goal at ``x=120``.  For a goal
-    on the left, both axes are rotated by 180 degrees.  Values are deliberately
-    not clipped so calibration errors remain visible to callers.
+    The xG model always expects the attacked goal at ``x=120``.  The offset
+    from the centre of the attacked goal line is converted from metres to
+    StatsBomb units (yards).  For a goal on the left, both axes are rotated
+    by 180 degrees.  Values are deliberately not clipped so calibration
+    errors remain visible to callers.
     """
 
     if goal_side not in ("left", "right"):
@@ -80,29 +81,29 @@ def world_to_statsbomb(
         raise ValueError("World coordinates must be finite.")
 
     if goal_side == "right":
-        statsbomb_x = (
-            (world_x + PITCH_HALF_LENGTH_M)
-            / PITCH_LENGTH_M
-            * STATSBOMB_LENGTH
-        )
-        statsbomb_y = (
-            (world_y + PITCH_HALF_WIDTH_M)
-            / PITCH_WIDTH_M
-            * STATSBOMB_WIDTH
-        )
+        # Attacked goal line at world_x = +52.5 m.
+        offset_x_m = PITCH_HALF_LENGTH_M - world_x
+        offset_y_m = world_y
     else:
-        statsbomb_x = (
-            (PITCH_HALF_LENGTH_M - world_x)
-            / PITCH_LENGTH_M
-            * STATSBOMB_LENGTH
-        )
-        statsbomb_y = (
-            (PITCH_HALF_WIDTH_M - world_y)
-            / PITCH_WIDTH_M
-            * STATSBOMB_WIDTH
-        )
+        # Attacked goal line at world_x = -52.5 m; rotate by 180 degrees.
+        offset_x_m = world_x + PITCH_HALF_LENGTH_M
+        offset_y_m = -world_y
 
+    statsbomb_x = STATSBOMB_GOAL_X - offset_x_m / METERS_PER_STATSBOMB_UNIT
+    statsbomb_y = STATSBOMB_GOAL_Y + offset_y_m / METERS_PER_STATSBOMB_UNIT
     return float(statsbomb_x), float(statsbomb_y)
+
+
+def statsbomb_goal_offset_m(
+    statsbomb_x: float,
+    statsbomb_y: float,
+) -> tuple[float, float]:
+    """Offset from the centre of the attacked goal line in metres."""
+
+    return (
+        (STATSBOMB_GOAL_X - statsbomb_x) * METERS_PER_STATSBOMB_UNIT,
+        (STATSBOMB_GOAL_Y - statsbomb_y) * METERS_PER_STATSBOMB_UNIT,
+    )
 
 
 def is_position_inside_pitch(

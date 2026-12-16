@@ -1,25 +1,25 @@
 feature,category,shots,share_of_shots,goals,goal_rate,median_distance_to_goal,median_distance_to_goal_m
-shot_body_part,Right Foot,29693,0.5165,3351,0.1129,21.2,18.4
-shot_body_part,Left Foot,18822,0.3274,2060,0.1094,20.4,17.7
-shot_body_part,Head,8822,0.1534,934,0.1059,9.7,8.4
-shot_body_part,Other,155,0.0027,49,0.3161,7.6,6.6
-shot_type,Open Play,53709,0.9342,5621,0.1047,18.2,15.8
-shot_type,Free Kick,3030,0.0527,207,0.0683,28.6,24.9
-shot_type,Penalty,741,0.0129,563,0.7598,11.9,10.4
-shot_type,Corner,12,0.0002,3,0.25,39.3,33.4
-shot_technique,Normal,44708,0.7776,4878,0.1091,19.5,16.9
-shot_technique,Half Volley,7608,0.1323,768,0.1009,17.9,15.5
-shot_technique,Volley,3740,0.0651,478,0.1278,15.1,13.1
-shot_technique,Lob,639,0.0111,166,0.2598,18.7,16.2
-shot_technique,Overhead Kick,351,0.0061,32,0.0912,12.8,11.2
-shot_technique,Diving Header,234,0.0041,47,0.2009,10.0,8.7
-shot_technique,Backheel,212,0.0037,25,0.1179,9.6,8.3
-play_pattern,Regular Play,19340,0.3364,2117,0.1095,19.5,16.9
-play_pattern,From Free Kick,12289,0.2138,1182,0.0962,21.8,18.9
-play_pattern,From Throw In,9781,0.1701,935,0.0956,19.4,16.8
-play_pattern,From Corner,8911,0.155,767,0.0861,12.2,10.6
-play_pattern,From Counter,2571,0.0447,423,0.1645,18.1,15.7
-play_pattern,From Goal Kick,2222,0.0386,239,0.1076,19.5,16.8
-play_pattern,From Keeper,908,0.0158,95,0.1046,19.8,17.1
-play_pattern,Other,823,0.0143,579,0.7035,11.9,10.4
-play_pattern,From Kick Off,647,0.0113,57,0.0881,20.2,17.5
+shot_body_part,Right Foot,29693,0.5165,3351,0.1129,21.2,19.4
+shot_body_part,Left Foot,18822,0.3274,2060,0.1094,20.4,18.6
+shot_body_part,Head,8822,0.1534,934,0.1059,9.7,8.9
+shot_body_part,Other,155,0.0027,49,0.3161,7.6,6.9
+shot_type,Open Play,53709,0.9342,5621,0.1047,18.2,16.6
+shot_type,Free Kick,3030,0.0527,207,0.0683,28.6,26.1
+shot_type,Penalty,741,0.0129,563,0.7598,11.9,10.9
+shot_type,Corner,12,0.0002,3,0.25,39.3,35.9
+shot_technique,Normal,44708,0.7776,4878,0.1091,19.5,17.8
+shot_technique,Half Volley,7608,0.1323,768,0.1009,17.9,16.4
+shot_technique,Volley,3740,0.0651,478,0.1278,15.1,13.8
+shot_technique,Lob,639,0.0111,166,0.2598,18.7,17.1
+shot_technique,Overhead Kick,351,0.0061,32,0.0912,12.8,11.7
+shot_technique,Diving Header,234,0.0041,47,0.2009,10.0,9.1
+shot_technique,Backheel,212,0.0037,25,0.1179,9.6,8.8
+play_pattern,Regular Play,19340,0.3364,2117,0.1095,19.5,17.8
+play_pattern,From Free Kick,12289,0.2138,1182,0.0962,21.8,19.9
+play_pattern,From Throw In,9781,0.1701,935,0.0956,19.4,17.7
+play_pattern,From Corner,8911,0.155,767,0.0861,12.2,11.1
+play_pattern,From Counter,2571,0.0447,423,0.1645,18.1,16.6
+play_pattern,From Goal Kick,2222,0.0386,239,0.1076,19.5,17.8
+play_pattern,From Keeper,908,0.0158,95,0.1046,19.8,18.1
+play_pattern,Other,823,0.0143,579,0.7035,11.9,10.9
+play_pattern,From Kick Off,647,0.0113,57,0.0881,20.2,18.5
