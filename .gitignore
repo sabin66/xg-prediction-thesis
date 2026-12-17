@@ -21,8 +21,9 @@ api/models/pnlcalib/
 outputs/
 runs/
 
-# Local datasets
-data/vision/images/
+# Local dataset
+data/vision/images/shot*.png
+!data/vision/images/shot5.png
 data/vision/videos/
 data/vision/annotations/
 
