@@ -45,7 +45,8 @@ Model weights are downloaded separately and are not part of this repository.
 ## Data
 
 ### StatsBomb Open Data
-![image](hudl-statsbomb-logo-reversed.png)
+![StatsBomb Logo](docs/images/hudl-statsbomb-logo-default.png)
+
 The xG model was trained on event data from
 [StatsBomb Open Data](https://github.com/statsbomb/open-data), used under the StatsBomb
 Public Data User Agreement. The raw data is not redistributed in this repository.
