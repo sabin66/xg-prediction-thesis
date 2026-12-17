@@ -13,6 +13,7 @@ lsq-ellipse
 torch==2.3.1
 torchvision==0.18.1
 fastapi
+opentelemetry-api>=1.44,<1.46
 uvicorn[standard]
 python-multipart
 httpx
@@ -20,3 +21,4 @@ streamlit
 streamlit-image-coordinates
 Pillow
 xgboost==3.2.0
+pytest

@@ -13,6 +13,7 @@ from api.app.services.ball_detection import (
 )
 from api.app.services.coordinate_transform import (
     pixel_to_world,
+    statsbomb_goal_offset_m,
     world_to_statsbomb,
 )
 from api.app.services.errors import AnalysisError, IssueCode
@@ -43,10 +44,29 @@ class CoordinateTransformTests(unittest.TestCase):
         self.assertEqual(pixel_to_world(4.0, 6.0, homography), (4.5, 8.0))
 
     def test_world_to_statsbomb_rotates_for_left_goal(self) -> None:
+        # A point mirrored through the pitch centre must land on the same
+        # StatsBomb coordinates when the attacked goal is on the other side.
         right = world_to_statsbomb(20.0, 10.0, "right")
-        left = world_to_statsbomb(20.0, 10.0, "left")
-        self.assertAlmostEqual(right[0] + left[0], 120.0)
-        self.assertAlmostEqual(right[1] + left[1], 80.0)
+        left = world_to_statsbomb(-20.0, -10.0, "left")
+        self.assertAlmostEqual(right[0], left[0])
+        self.assertAlmostEqual(right[1], left[1])
+
+    def test_goal_line_centre_maps_to_goal(self) -> None:
+        self.assertEqual(world_to_statsbomb(52.5, 0.0, "right"), (120.0, 40.0))
+        self.assertEqual(world_to_statsbomb(-52.5, 0.0, "left"), (120.0, 40.0))
+
+    def test_penalty_spot_matches_statsbomb_penalty_spot(self) -> None:
+        # The penalty spot is 11 m (12 yd) from the goal line; StatsBomb
+        # places every penalty at x = 108.
+        x, y = world_to_statsbomb(52.5 - 11.0, 0.0, "right")
+        self.assertAlmostEqual(x, 108.0, delta=0.05)
+        self.assertAlmostEqual(y, 40.0)
+
+    def test_goal_offset_round_trip(self) -> None:
+        x, y = world_to_statsbomb(35.0, -7.0, "right")
+        offset_x, offset_y = statsbomb_goal_offset_m(x, y)
+        self.assertAlmostEqual(offset_x, 17.5)
+        self.assertAlmostEqual(offset_y, 7.0)
 
     def test_world_to_statsbomb_does_not_clip(self) -> None:
         x, _ = world_to_statsbomb(100.0, 0.0, "right")

@@ -12,6 +12,8 @@ api/models/*.pt
 api/models/*.joblib
 api/models/*.pkl
 !api/models/xg_logistic_regression.joblib
+api/models/pnlcalib/
+.claude
 
 # Generated vision results
 outputs/
@@ -27,7 +29,13 @@ data/vision/annotations/
 *.engine
 
 # PnLCalib model weights
-api/models/pnlcalib/
+
 
 # Generated calibration results
 outputs/vision/*_pnlcalib*.png
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan

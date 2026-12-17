@@ -1,4 +1,9 @@
 fastapi
+# FastAPI 0.165.x calls opentelemetry's get_logger() with positional arguments;
+# opentelemetry-api 1.46.0 made them keyword-only, so every request returns 500
+# ("get_logger() takes 1 positional argument..."). Drop the cap once FastAPI
+# releases a fix for 1.46+.
+opentelemetry-api>=1.44,<1.46
 uvicorn[standard]
 python-multipart
 lsq-ellipse

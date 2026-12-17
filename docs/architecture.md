@@ -193,7 +193,7 @@ Jeżeli nie przekazano ręcznego prostokąta, `BallDetector`:
 4. Sortuje kandydatów malejąco po confidence i wybiera pierwszego.
 5. Zwraca ostrzeżenia, gdy wykryto wiele piłek, kilku kandydatów ma podobną pewność lub pewność wybranego wyniku jest mniejsza niż `0.25`.
 
-Brak detekcji jest błędem terminalnym `BALL_NOT_DETECTED`. Ostrzeżenia nie zatrzymują predykcji.
+Brak detekcji kończy request błędem `BALL_NOT_DETECTED` (frontend proponuje wtedy ręczne wskazanie piłki, patrz 5.7). Ostrzeżenia nie zatrzymują predykcji.
 
 Do dalszych obliczeń używany jest **środek bounding boxa**. Dolny środek jest obliczany i zwracany diagnostycznie, ale nie wpływa na pozycję ani xG.
 
@@ -211,6 +211,8 @@ Nieprawidłowy prostokąt zwraca `INVALID_BALL_SELECTION` i HTTP 422.
 
 W interfejsie ręczna korekta jest procesem dwuetapowym. Najpierw wykonywana jest pełna analiza automatyczna. Użytkownik może ją zaakceptować albo narysować czerwony prostokąt. Po zaakceptowaniu korekty frontend wysyła drugi pełny request z tym samym obrazem i metadanymi oraz ręcznym bbox. Drugi request ponownie kalibruje kamerę i przelicza xG, ale pomija YOLO.
 
+Jeśli pierwszy request kończy się błędem `BALL_NOT_DETECTED`, frontend nie przerywa analizy: pokazuje obraz bez zielonego prostokąta, ostrzeżenie o braku detekcji i to samo narzędzie zaznaczania. Przycisk akceptacji detekcji automatycznej jest wtedy nieaktywny, a po narysowaniu prostokąta wysyłany jest request z ręcznym bbox. Pozostałe błędy API są wyświetlane jako komunikat i kończą analizę.
+
 ### 5.8. Transformacja współrzędnych
 
 Punkt obrazu `(pixel_x, pixel_y)` jest mnożony przez homografię `image_to_world`. Po podzieleniu przez współrzędną jednorodną powstaje punkt murawy w metrach, w układzie PnLCalib:
@@ -218,7 +220,7 @@ Punkt obrazu `(pixel_x, pixel_y)` jest mnożony przez homografię `image_to_worl
 - długość boiska: od `-52.5` do `52.5` m,
 - szerokość boiska: od `-34` do `34` m.
 
-Następnie punkt jest skalowany do układu StatsBomb 120×80. Model zawsze oczekuje atakowanej bramki przy `x=120`:
+Następnie punkt jest przeliczany do układu StatsBomb 120×80. Jednostka StatsBomb odpowiada jardowi (punkt karny leży 12 jednostek od bramki, pole karne ma głębokość 18 jednostek), dlatego przesunięcie względem środka atakowanej linii bramkowej jest dzielone przez `0.9144` m na jednostkę. Liniowe rozciągnięcie boiska 105×68 m na 120×80 umieszczałoby rzut karny z 11 m w punkcie `x≈107.4` zamiast `x=108`, z którego w danych treningowych wykonano wszystkie karne. Model zawsze oczekuje atakowanej bramki przy `x=120`:
 
 - dla `goal_side=right` osie zachowują kierunek;
 - dla `goal_side=left` obie osie są obracane o 180°.
@@ -234,7 +236,7 @@ W układzie StatsBomb przyjęto:
 
 `calculate_distance_to_goal()` oblicza odległość euklidesową do środka bramki w jednostkach StatsBomb. `calculate_shot_angle()` oblicza widoczny kąt między wektorami do słupków w radianach, stabilnym wzorem `atan2(abs(cross), dot)`.
 
-Frontend prezentuje kąt po przeliczeniu na stopnie. Wyświetlaną odległość w metrach oblicza ponownie ze współrzędnych StatsBomb, używając wymiarów boiska 105×68 m. Pole `geometry.distance_to_goal` w odpowiedzi API pozostaje natomiast w jednostkach StatsBomb.
+Frontend prezentuje kąt po przeliczeniu na stopnie. Wyświetlaną odległość w metrach oblicza z pola `geometry.distance_to_goal`, mnożąc je przez `0.9144` (1 jednostka StatsBomb = 1 jard). Pole `geometry.distance_to_goal` w odpowiedzi API pozostaje natomiast w jednostkach StatsBomb.
 
 ### 5.10. Predykcja xG
 
