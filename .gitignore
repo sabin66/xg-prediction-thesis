@@ -5,15 +5,18 @@ __pycache__/
 
 # MLflow
 mlruns/
-mlflow.db
+mlflow.db*
+
+# Claude folder
+.claude/
 
 # Trained models
 api/models/*.pt
 api/models/*.joblib
 api/models/*.pkl
+api/models/Model
 !api/models/xg_logistic_regression.joblib
 api/models/pnlcalib/
-.claude
 
 # Generated vision results
 outputs/
@@ -28,8 +31,8 @@ data/vision/annotations/
 *.onnx
 *.engine
 
-# PnLCalib model weights
-
+# Processed data
+data/processed/
 
 # Generated calibration results
 outputs/vision/*_pnlcalib*.png
