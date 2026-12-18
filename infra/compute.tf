@@ -1,8 +1,8 @@
 resource "aws_instance" "app" {
-  ami             = data.aws_ami.ubuntu.id
-  instance_type   = var.instance_type
-  subnet_id       = data.aws_subnets.subnets[0]
-  vpc_security_group_ids = aws_security_group.app
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.instance_type
+  subnet_id              = sort(data.aws_subnets.subnets.ids)[0]
+  vpc_security_group_ids = [aws_security_group.app.id]
 
   tags = {
     Name = "xg-prediction-app"
@@ -16,11 +16,42 @@ resource "aws_instance" "app" {
     http_tokens = "required"
   }
 
+  credit_specification {
+    cpu_credits = "standard"
+  }
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   root_block_device {
     encrypted   = true
     volume_size = 30
     volume_type = "gp3"
   }
-  #i dont get the ignore_changes on the AMI
-  #user_data in part B
+
+  user_data = templatefile("${path.module}/user_data.sh.tftpl", {
+    repo_url    = var.repo_url
+    repo_branch = var.repo_branch
+    bucket      = aws_s3_bucket.weights.bucket
+  })
+}
+
+resource "aws_budgets_budget" "app_budget" {
+  name              = "xg-prediction-budget"
+  budget_type       = "COST"
+  time_unit = "MONTHLY"
+  limit_amount = var.budget_limit
+  limit_unit = "USD"
+  cost_filter {
+    name = "Service"
+    values = ["Amazon Elastic Compute Cloud - Compute"]
+  }
+  notification {
+    comparison_operator = "EQUAL_TO"
+    threshold = 100
+    threshold_type = "PERCENTAGE"
+    notification_type = "FORECASTED"
+    subscriber_email_addresses = [ var.budget_email ]
+  }
 }
