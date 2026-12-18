@@ -1,7 +1,7 @@
 variable "instance_type" {
   description = "The type of instance to start"
   type        = string
-  default     = "t3.medium"
+  default     = "m7i-flex.large"
 }
 
 variable "allowed_ip_cidr" {
@@ -17,5 +17,16 @@ variable "repo_url" {
 variable "repo_branch" {
   description = "Repo branch"
   type        = string
-  default     = "infra"
+  default     = "main"
+}
+
+variable "budget_limit" {
+  description = "Budget limit in USD"
+  type        = number
+  default     = 30
+}
+
+variable "budget_email" {
+  description = "Email address to send budget alerts to"
+  type        = string
 }
