@@ -22,11 +22,11 @@ variable "repo_branch" {
 
 variable "budget_limit" {
   description = "Budget limit in USD"
-  type = number
-  default = 30
+  type        = number
+  default     = 30
 }
 
 variable "budget_email" {
   description = "Email address to send budget alerts to"
-  type = string
+  type        = string
 }

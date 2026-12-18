@@ -38,20 +38,20 @@ resource "aws_instance" "app" {
 }
 
 resource "aws_budgets_budget" "app_budget" {
-  name              = "xg-prediction-budget"
-  budget_type       = "COST"
-  time_unit = "MONTHLY"
+  name         = "xg-prediction-budget"
+  budget_type  = "COST"
+  time_unit    = "MONTHLY"
   limit_amount = var.budget_limit
-  limit_unit = "USD"
+  limit_unit   = "USD"
   cost_filter {
-    name = "Service"
+    name   = "Service"
     values = ["Amazon Elastic Compute Cloud - Compute"]
   }
   notification {
-    comparison_operator = "EQUAL_TO"
-    threshold = 100
-    threshold_type = "PERCENTAGE"
-    notification_type = "FORECASTED"
-    subscriber_email_addresses = [ var.budget_email ]
+    comparison_operator        = "EQUAL_TO"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_email]
   }
 }
