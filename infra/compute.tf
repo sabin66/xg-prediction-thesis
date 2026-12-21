@@ -21,6 +21,4 @@ resource "aws_instance" "app" {
     volume_size = 30
     volume_type = "gp3"
   }
-  #i dont get the ignore_changes on the AMI
-  #user_data in part B
 }
