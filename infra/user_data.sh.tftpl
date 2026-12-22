@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euxo pipefail
+
+fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+apt-get update
+apt-get install -y git docker.io docker-compose-v2
+systemctl enable --now docker
+snap install aws-cli --classic
+
+git clone --depth 1 --branch ${repo_branch} ${repo_url} /opt/xg
+/snap/bin/aws s3 sync s3://${bucket}/models/ /opt/xg/api/models/ --region eu-north-1
+
+cd /opt/xg
+docker compose up -d --build
+
