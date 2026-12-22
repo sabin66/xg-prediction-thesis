@@ -20,6 +20,6 @@ scikit-learn==1.6.1
 # Must match the version used to export api/models/xg_xgboost.joblib.
 xgboost-cpu==3.2.0
 joblib
-torchvision==0.18.1
+torchvision==0.28.0
 Pillow
 boto3
