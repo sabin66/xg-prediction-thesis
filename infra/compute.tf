@@ -48,7 +48,7 @@ resource "aws_budgets_budget" "app_budget" {
     values = ["Amazon Elastic Compute Cloud - Compute"]
   }
   notification {
-    comparison_operator        = "EQUAL_TO"
+    comparison_operator        = "GREATER_THAN"
     threshold                  = 100
     threshold_type             = "PERCENTAGE"
     notification_type          = "FORECASTED"

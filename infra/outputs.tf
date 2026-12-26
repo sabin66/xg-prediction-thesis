@@ -7,8 +7,3 @@ output "instance_id" {
   description = "EC2 Instance ID"
   value       = aws_instance.app.id
 }
-
-output "app_url" {
-  description = "Application URL"
-  value       = "http://${aws_instance.app.public_dns}:8501"
-}

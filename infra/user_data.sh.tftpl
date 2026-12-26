@@ -13,5 +13,12 @@ git clone --depth 1 --branch ${repo_branch} ${repo_url} /opt/xg
 /snap/bin/aws s3 sync s3://${bucket}/models/ /opt/xg/api/models/ --region eu-north-1
 
 cd /opt/xg
-docker compose up -d --build
+
+set +x
+TUNNEL_TOKEN=$(/snap/bin/aws ssm get-parameter --name /xg-prediction/tunnel-token --with-decryption --query Parameter.Value --output text --region eu-north-1)
+(umask 077; printf 'TUNNEL_TOKEN=%s\n' "$TUNNEL_TOKEN" > .env)
+unset TUNNEL_TOKEN
+set -x
+
+docker compose --profile tunnel up -d --build
 
