@@ -4,11 +4,6 @@ variable "instance_type" {
   default     = "m7i-flex.large"
 }
 
-variable "allowed_ip_cidr" {
-  description = "My IP address in CIDR format"
-  type        = string
-}
-
 variable "repo_url" {
   description = "Projects' repository URL"
   type        = string
