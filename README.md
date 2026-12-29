@@ -5,6 +5,9 @@ that the shot ends in a goal. The system finds the ball in the image, maps it on
 model using camera calibration, computes shot geometry, and scores it with a model trained on
 57,000+ shots from StatsBomb Open Data.
 
+**Live demo:** [xg-predict.dsobieranski.pl](https://xg-predict.dsobieranski.pl). The server is
+stopped when not in use to save costs, so the demo may be offline.
+
 <!-- TODO: add a screenshot or GIF of the app, e.g. docs/images/app-demo.png -->
 
 ## How it works
@@ -127,30 +130,82 @@ Unit tests cover coordinate transforms, shot geometry, metadata validation and t
 with mocked models. API tests and the predictor integration test load the real models, so the
 weights must be in place first.
 
-## Infrastructure (work in progress)
+## Deployment
 
-The app is being deployed to AWS with Terraform ([`infra/`](infra/)). The focus is a small
-setup that is still secure and reproducible:
+The app runs on AWS, is provisioned with Terraform ([`infra/`](infra/)) and is published through
+a Cloudflare Tunnel.
 
+```mermaid
+flowchart LR
+    USER["Browser"] -->|HTTPS| CF["Cloudflare"]
+    CF <-->|"outbound-only tunnel"| CFD
+    subgraph EC2["EC2 instance (Docker Compose)"]
+        CFD["cloudflared"] --> FE["Streamlit frontend"]
+        FE --> API["FastAPI"]
+    end
+    S3["S3<br/>model weights"] -->|"at boot"| EC2
+    SSM["SSM Parameter Store<br/>tunnel token"] -->|"at boot"| EC2
+```
+
+At first boot, the instance installs Docker, clones this repository, downloads the model weights
+from S3, reads the tunnel token from Parameter Store and starts the containers.
+
+### Design decisions
+
+- **No inbound ports.** The security group has no ingress rules. `cloudflared` opens an outbound
+  connection to Cloudflare, which handles public HTTPS. The URL stays the same when the
+  instance's IP address changes.
+- **No SSH.** Shell access goes through AWS Systems Manager Session Manager, so there are no key
+  pairs to manage.
+- **Secrets outside the code.** The tunnel token is an SSM `SecureString` created outside
+  Terraform, so it is not stored in Git, the Terraform state or the instance user data.
+- **No long-lived AWS credentials.** Local access uses short-lived `aws login` sessions, and the
+  instance uses an IAM role.
+- **Scoped S3 access.** The instance role can only list and read the model weights bucket. An
+  AWS managed policy adds Systems Manager access.
 - **Remote state with locking.** Terraform state lives in a versioned, encrypted S3 bucket with
-  public access blocked and S3-native state locking. The state bucket is created by a separate
-  [`infra/bootstrap/`](infra/bootstrap/) configuration, protected with `prevent_destroy`.
-- **No long-lived credentials.** Local access uses short-lived `aws login` sessions; there are
-  no IAM access keys.
-- **Least-privilege IAM.** The EC2 instance role can only list and read the model weights
-  bucket, plus the AWS managed policy that Session Manager requires.
-- **No SSH.** Shell access goes through AWS Systems Manager Session Manager, so no port 22 is
-  open and no key pairs are managed.
-- **Minimal network exposure.** The security group allows only the Streamlit port, and only
-  from one allowed IP address.
-- **Weights in S3.** Model weights live in a versioned private bucket and will be synced to
-  the instance at boot, keeping large binaries out of git.
-- **Pinned versions.** Terraform and the AWS provider are version-constrained, and the
-  dependency lock files are committed.
+  public access blocked and S3-native locking. A separate
+  [`infra/bootstrap/`](infra/bootstrap/) configuration creates the bucket and protects it with
+  `prevent_destroy`.
+- **Hardened instance.** IMDSv2 is required and the root volume is encrypted.
+- **Cost control.** An AWS Budgets alert is sent when forecast EC2 compute costs exceed the
+  monthly limit.
 
-**Status:** state backend, S3, IAM and networking are defined. The EC2 instance and boot script
-are in progress. Planned next: a GitHub Actions pipeline (tests, linting, `terraform validate`,
-Docker build) with OIDC authentication to AWS instead of stored secrets.
+### Deploying
+
+The AWS profiles, region and S3 bucket names are set in the Terraform files, so change them to
+deploy to your own account.
+
+1. Create the state bucket by applying [`infra/bootstrap/`](infra/bootstrap/).
+2. Create a Cloudflare Tunnel with a public hostname that points to `http://frontend:8501`.
+3. Save the tunnel token in SSM Parameter Store as a `SecureString` named
+   `/xg-prediction/tunnel-token`.
+4. Set `repo_url` and `budget_email` in `infra/terraform.tfvars`. Other settings are listed in
+   [`infra/variables.tf`](infra/variables.tf).
+5. Create the weights bucket and upload the contents of `api/models/` under the `models/` prefix:
+
+   ```bash
+   cd infra
+   terraform init
+   terraform apply -target=aws_s3_bucket.weights
+   aws s3 sync ../api/models/ s3://<weights-bucket>/models/
+   ```
+
+6. Create everything else:
+
+   ```bash
+   terraform plan -out tfplan
+   terraform apply tfplan
+   ```
+
+The `cloudflared` service is in the `tunnel` Compose profile, so a local `docker compose up` does
+not start it.
+
+### Planned
+
+- GitHub Actions pipeline: tests, Terraform checks and Docker builds
+- Prebuilt, versioned images instead of building on the instance
+- Automatic deployment using GitHub OIDC instead of stored AWS keys
 
 ## Tech stack
 
@@ -158,7 +213,8 @@ Docker build) with OIDC authentication to AWS instead of stored secrets.
 - **Machine learning:** scikit-learn, XGBoost, pandas, MLflow
 - **Backend:** FastAPI, Uvicorn, Pydantic
 - **Frontend:** Streamlit
-- **Infrastructure:** Docker, Docker Compose, Terraform, AWS (S3, EC2, IAM, Systems Manager)
+- **Infrastructure:** Docker, Docker Compose, Terraform, AWS (EC2, S3, IAM, Systems Manager),
+  Cloudflare Tunnel
 
 ## Repository layout
 
@@ -169,7 +225,7 @@ Docker build) with OIDC authentication to AWS instead of stored secrets.
 | [`training/xg/`](training/xg/) | xG dataset building, training, evaluation and export |
 | [`training/vision/`](training/vision/) | Experiments for ball detection, pitch calibration and projection |
 | [`data/processed/`](data/processed/) | Final model metrics, plots and test predictions |
-| [`infra/`](infra/) | Terraform configuration for AWS |
+| [`infra/`](infra/) | Terraform configuration and boot script for the AWS deployment |
 | [`third_party/PnLCalib/`](third_party/PnLCalib/) | Vendored camera calibration code (modified, see notices) |
 | [`docs/`](docs/) | Architecture and shot analysis notes (in Polish) |
 | [`tests/`](tests/) | Frames and results from end-to-end test runs of the full pipeline |

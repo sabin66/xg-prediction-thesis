@@ -71,13 +71,13 @@ class TestDistanceCalculation:
         return statsbomb_goal_offset_m(statsbomb_x, statsbomb_y)
 
     @staticmethod
-    def calculate_distance(x, y):
-        return math.hypot(x,y)
+    def calculate_distance(x: float, y: float):
+        return math.hypot(x, y)
     
     @pytest.mark.parametrize("image_path",
     create_list_of_paths(create_pathlist())
     )
-    def test_distance(self, analyzer, image_path, collector):
+    def test_distance(self, analyzer, image_path: Path, collector):
         side, distance = self.parse_filename(image_path=image_path)
         data = analyzer.analyze(image=image_path, metadata={**self.METADATA, "goal_side": side})
         meters_x, meters_y = self.goal_offset_in_meters(data["position"]["statsbomb_x"], data["position"]["statsbomb_y"])

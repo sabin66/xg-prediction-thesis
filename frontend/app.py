@@ -350,11 +350,17 @@ def main() -> None:
         page_title="XG Calculator",
         page_icon="⚽",
         layout="wide",
+        menu_items={
+            "Report a bug" : "https://github.com/sabin66/xg-prediction-thesis/issues"
+        }
     )
     st.title("Expected Goals Calculator")
     st.write(
         "Upload a shot frame, verify the ball position and calculate xG."
     )
+    st.markdown("<br>[![Repo](https://badgen.net/badge/icon/GitHub?icon=github&label)]"
+    "(https://github.com/sabin66/xg-prediction-thesis)",
+                unsafe_allow_html=True)
 
     if st.button("Check API connection"):
         try:

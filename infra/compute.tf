@@ -55,3 +55,22 @@ resource "aws_budgets_budget" "app_budget" {
     subscriber_email_addresses = [var.budget_email]
   }
 }
+
+resource "aws_cloudwatch_metric_alarm" "idle_stop" {
+  alarm_name          = "xg-prediction-idle-stop"
+  alarm_description   = "Stop the instance after 1 hour of idle CPU"
+  namespace           = "AWS/EC2"
+  metric_name         = "CPUUtilization"
+  statistic           = "Maximum"
+  comparison_operator = "LessThanThreshold"
+  threshold           = 3
+  period              = 300
+  evaluation_periods  = 12
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    InstanceId = aws_instance.app.id
+  }
+
+  alarm_actions = ["arn:aws:automate:eu-north-1:ec2:stop"]
+}
