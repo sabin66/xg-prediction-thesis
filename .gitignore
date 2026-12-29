@@ -10,6 +10,8 @@ mlflow.db*
 # Claude folder
 .claude/
 
+scripts/
+
 # Trained models
 api/models/*.pt
 api/models/*.joblib
