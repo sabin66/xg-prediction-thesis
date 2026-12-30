@@ -4,3 +4,5 @@ starlette<1.5
 streamlit-image-coordinates==0.4.0
 Pillow
 starlette>=0.27.0,<1.8.0
+matplotlib>=3.0.0
+mplsoccer

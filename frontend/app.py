@@ -6,10 +6,12 @@ from typing import Any
 import math
 import httpx
 import streamlit as st
-from PIL import Image, ImageDraw, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFile, UnidentifiedImageError
 from streamlit_image_coordinates import streamlit_image_coordinates
+from mplsoccer import VerticalPitch
 
-
+GOAL_X = 120.0
+GOAL_Y_CENTER = 40.0
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
 ANALYSIS_TIMEOUT_SECONDS = 120.0
 # One StatsBomb pitch unit is one yard; must match
@@ -234,10 +236,9 @@ def selection_to_original_bbox(
     return [left, top, right, bottom]
 
 
-def render_detection_verification() -> None:
+def render_detection_verification(result) -> None:
     """Render detection overlays and process the user's decision."""
 
-    result = st.session_state["analysis_result"]
     image_bytes = st.session_state["image_bytes"]
     automatic_bbox = None if result is None else result["ball_detection"]["bbox"]
     manual_bbox = st.session_state.get("manual_bbox")
@@ -324,43 +325,51 @@ def render_detection_verification() -> None:
             st.json(result)
 
 
-def render_final_result() -> None:
+def render_final_result(result) -> None:
     """Render the accepted automatic or corrected prediction."""
 
-    result = st.session_state["final_result"]
     st.subheader("Final prediction")
     distance_m = (
         result["geometry"]["distance_to_goal"] * METERS_PER_STATSBOMB_UNIT
     )
     col1,col2,col3 = st.columns(3)
-    col1.metric("xG Value",round(result["prediction"]["xg"],4),border=True)
-    col2.metric("Distance [m]",round(distance_m,2),border=True)
-    col3.metric("Shot angle [°]",round(math.degrees(result["geometry"]["angle_to_goal"]),3),border=True)
+    col1.metric("xG Value", round(result["prediction"]["xg"],4), border=True)
+    col2.metric("Distance [m]", round(distance_m,2), border=True)
+    col3.metric("Shot angle [°]", round(math.degrees(result["geometry"]["angle_to_goal"]),3), border=True)
     col4,col5,col6,col7 = st.columns(4)
-    col4.metric("StatsBomb X position ",round(result["position"]["statsbomb_x"],2),border=True)
-    col5.metric("StatsBomb Y position ",round(result["position"]["statsbomb_y"],2),border=True)
-    col6.metric("Ball detection source",result["ball_detection"]["source"],border=True)
-    col7.metric("Confidence","N/A" if result["ball_detection"]["confidence"] is None else round(result["ball_detection"]["confidence"],3),border=True)
+    col4.metric("StatsBomb X position ", round(result["position"]["statsbomb_x"],2), border=True)
+    col5.metric("StatsBomb Y position ", round(result["position"]["statsbomb_y"],2), border=True)
+    col6.metric("Ball detection source", result["ball_detection"]["source"], border=True)
+    col7.metric("Confidence","N/A" if result["ball_detection"]["confidence"] is None else round(result["ball_detection"]["confidence"],3), border=True)
     with st.expander("JSON Results"):
         st.json(result)
 
+def render_shot_image(x: float, y: float) -> None:
+    """Render a football pitch representation showing the line and the angle of the shot.
 
-def main() -> None:
-    st.set_page_config(
-        page_title="XG Calculator",
-        page_icon="⚽",
-        layout="wide",
-        menu_items={
-            "Report a bug" : "https://github.com/sabin66/xg-prediction-thesis/issues"
-        }
-    )
+    Args:
+        x (float): X coordinates.
+        y (float): Y coordinates.
+    """    
+    pitch = VerticalPitch(pitch_color='#22312b', line_color='#c7d5cc', 
+                          half=True, goal_type='box')
+    fig, ax = pitch.draw()
+    pitch.scatter(x=x, y=y, marker='football', 
+                  ax=ax, s=200)
+    pitch.goal_angle(x=x, y=y, ax=ax, 
+                     alpha=0.2, color='#cb5a4c')
+    pitch.lines(xstart=x, xend=GOAL_X,
+                ystart=y, yend=GOAL_Y_CENTER,
+                color='#cb5a4c', ax=ax, lw=1.0
+                )
+    st.pyplot(fig, clear_figure=True, width=600)
+    st.caption("Shot visualization on the pitch")
+
+def calculator_page():
     st.title("Expected Goals Calculator")
     st.write(
-        "Upload a shot frame, verify the ball position and calculate xG."
+        "Upload a shot frame, fill in the metadata, verify the ball position and calculate xG."
     )
-    st.markdown("<br>[![Repo](https://badgen.net/badge/icon/GitHub?icon=github&label)]"
-    "(https://github.com/sabin66/xg-prediction-thesis)",
-                unsafe_allow_html=True)
 
     if st.button("Check API connection"):
         try:
@@ -427,10 +436,39 @@ def main() -> None:
                 st.success("Analysis completed.")
 
     if "analysis_result" in st.session_state:
-        render_detection_verification()
+        result = st.session_state["analysis_result"]
+        render_detection_verification(result=result)
 
     if "final_result" in st.session_state:
-        render_final_result()
+        result = st.session_state["final_result"]
+        render_final_result(result=result)
+        render_shot_image(x=round(result["position"]["statsbomb_x"],2), y=round(result["position"]["statsbomb_y"],2))
+
+def main() -> None:
+    icon = Image.open('icon.png')
+    st.set_page_config(
+        page_title="XG Calculator",
+        page_icon=icon,
+        layout="wide",
+        menu_items={
+            "Report a bug" : "https://github.com/sabin66/xg-prediction-thesis/issues"
+        }
+    )
+
+    xg = st.Page(calculator_page, title="**XG Calculator**", default=True)
+    about = st.Page("about.py", title="**About**", 
+                    url_path="about", 
+                    icon=":material/info:")
+    github = st.Page("https://github.com/sabin66/xg-prediction-thesis", 
+                     title="**GitHub**", 
+                     icon=":material/code:")
+
+    page = st.navigation(pages=[xg, about, github], 
+                         position="top")
+    page.run()
+
+
+    
 
 
 if __name__ == "__main__":
