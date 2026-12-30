@@ -8,8 +8,8 @@ linkColor = "#4ade80"
 borderColor = "#2c4a37"
 showWidgetBorder = true
 baseRadius = "medium"
-font = "sans-serif"
-headingFont = "sans-serif"
+font = "monospace"
+headingFont = "monospace"
 headingFontWeights = [800, 700, 600, 600, 600, 600]
 chartCategoricalColors = ["#22c55e", "#eef5ef", "#facc15", "#ef4444", "#38bdf8"]
 
