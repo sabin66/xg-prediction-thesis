@@ -15,8 +15,6 @@ GOAL_X = 120.0
 GOAL_Y_CENTER = 40.0
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
 ANALYSIS_TIMEOUT_SECONDS = 120.0
-# One StatsBomb pitch unit is one yard; must match
-# api/app/services/coordinate_transform.py.
 METERS_PER_STATSBOMB_UNIT = 0.9144
 
 BODY_PARTS = ("Head", "Left Foot", "Right Foot", "Other")
@@ -101,7 +99,7 @@ def display_request_error(error: httpx.HTTPError, action: str) -> None:
     if isinstance(error, httpx.HTTPStatusError):
         st.error(
             f"{action} failed with status "
-            f"{error.response.status_code}: {error.response.text}"
+            f"{error.response.status_code}: {error.response.json()['error']['message']}"
         )
     else:
         st.error(f"Could not connect to the API: {error}")
@@ -119,6 +117,18 @@ def is_ball_not_detected(error: httpx.HTTPError) -> bool:
     if not isinstance(payload, dict) or not isinstance(payload.get("error"), dict):
         return False
     return payload["error"].get("code") == "BALL_NOT_DETECTED"
+
+
+def is_image_not_calibrated(error: httpx.HTTPError) -> bool:
+    if not isinstance(error, httpx.HTTPStatusError):
+        return False
+    try:
+        payload = error.response.json()
+    except ValueError:
+        return False
+    if not isinstance(payload, dict) or not isinstance(payload.get("error"), dict):
+        return False
+    return payload["error"].get("code") == "CALIBRATION_FAILED"
 
 
 def render_metadata_form() -> tuple[bool, dict[str, str]]:
@@ -296,6 +306,7 @@ def render_final_result(result) -> None:
     with st.expander("JSON Results"):
         st.json(result)
 
+
 def render_shot_image(x: float, y: float) -> None:
     """Render a football pitch representation showing the line and the angle of the shot.
 
@@ -316,6 +327,7 @@ def render_shot_image(x: float, y: float) -> None:
                 )
     st.pyplot(fig, clear_figure=True, width=600)
     st.caption("Shot visualization on the pitch")
+
 
 def calculator_page():
     st.title("Expected Goals Calculator")
@@ -375,7 +387,7 @@ def calculator_page():
                         image_type=uploaded_file.type,
                         metadata=metadata,
                     )
-                else:
+                elif is_image_not_calibrated(error):
                     display_request_error(error, "Analysis")
             else:
                 store_initial_analysis(
@@ -395,6 +407,7 @@ def calculator_page():
         result = st.session_state["final_result"]
         render_final_result(result=result)
         render_shot_image(x=round(result["position"]["statsbomb_x"],2), y=round(result["position"]["statsbomb_y"],2))
+
 
 def main() -> None:
     icon = Image.open('icon.png')
@@ -418,9 +431,6 @@ def main() -> None:
     page = st.navigation(pages=[xg, about, github], 
                          position="top")
     page.run()
-
-
-    
 
 
 if __name__ == "__main__":

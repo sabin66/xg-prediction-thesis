@@ -20,6 +20,7 @@ for the xG prediction model.
 2. **Calibration:** pixel positions are mapped to real pitch coordinates.
 3. **Geometry:** shot distance and angle are calculated.
 4. **Prediction:** a model trained on historical shots returns the xG value.
+**Note:** For calibration to work properly, try to attach an image with broadcast or similar camera view.
 
 ### Data
 Shot data comes from [StatsBomb Open Data](https://github.com/statsbomb/open-data).
