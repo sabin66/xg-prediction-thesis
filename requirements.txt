@@ -18,7 +18,6 @@ uvicorn[standard]
 python-multipart
 httpx
 streamlit
-streamlit-image-coordinates
 Pillow
 xgboost==3.2.0
 pytest
