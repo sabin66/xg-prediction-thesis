@@ -6,9 +6,10 @@ from typing import Any
 import math
 import httpx
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFile, UnidentifiedImageError
-from streamlit_image_coordinates import streamlit_image_coordinates
+from PIL import Image, ImageOps, UnidentifiedImageError
 from mplsoccer import VerticalPitch
+
+from ball_selector import ball_selector
 
 GOAL_X = 120.0
 GOAL_Y_CENTER = 40.0
@@ -47,7 +48,7 @@ ANALYSIS_STATE_KEYS = (
     "image_bytes",
     "image_name",
     "image_type",
-    "last_selection_time",
+    "last_selection_id",
     "manual_bbox",
     "request_data",
 )
@@ -183,57 +184,18 @@ def store_initial_analysis(
 
 
 def load_rgb_image(image_bytes: bytes) -> Image.Image:
-    """Build an independent RGB image from uploaded bytes."""
+    """Build an RGB image, rotated by its EXIF tag as OpenCV does in the API."""
 
-    return Image.open(BytesIO(image_bytes)).convert("RGB")
-
-
-def build_annotated_image(
-    image_bytes: bytes,
-    automatic_bbox: list[float] | None,
-    manual_bbox: list[float] | None,
-) -> Image.Image:
-    """Draw the automatic and manual ball selections that exist."""
-
-    annotated_image = load_rgb_image(image_bytes)
-    draw = ImageDraw.Draw(annotated_image)
-    if automatic_bbox is not None:
-        draw.rectangle(automatic_bbox, outline="lime", width=4)
-    if manual_bbox is not None:
-        draw.rectangle(manual_bbox, outline="red", width=4)
-    return annotated_image
+    image = Image.open(BytesIO(image_bytes))
+    return ImageOps.exif_transpose(image).convert("RGB")
 
 
-def selection_to_original_bbox(
-    selection: dict[str, Any],
-    original_size: tuple[int, int],
-) -> list[float] | None:
-    """Map a browser-sized drag selection back to original image pixels."""
+def encode_display_image(image_bytes: bytes) -> bytes:
+    """Re-encode the frame as a JPEG with the same pixel grid the API sees."""
 
-    displayed_width = float(selection["width"])
-    displayed_height = float(selection["height"])
-    if displayed_width <= 0.0 or displayed_height <= 0.0:
-        return None
-
-    original_width, original_height = original_size
-    scale_x = original_width / displayed_width
-    scale_y = original_height / displayed_height
-
-    x1 = float(selection["x1"]) * scale_x
-    y1 = float(selection["y1"]) * scale_y
-    x2 = float(selection["x2"]) * scale_x
-    y2 = float(selection["y2"]) * scale_y
-
-    left, right = sorted((x1, x2))
-    top, bottom = sorted((y1, y2))
-    left = max(0.0, min(left, float(original_width)))
-    right = max(0.0, min(right, float(original_width)))
-    top = max(0.0, min(top, float(original_height)))
-    bottom = max(0.0, min(bottom, float(original_height)))
-
-    if left >= right or top >= bottom:
-        return None
-    return [left, top, right, bottom]
+    buffer = BytesIO()
+    load_rgb_image(image_bytes).save(buffer, format="JPEG", quality=90)
+    return buffer.getvalue()
 
 
 def render_detection_verification(result) -> None:
@@ -242,49 +204,39 @@ def render_detection_verification(result) -> None:
     image_bytes = st.session_state["image_bytes"]
     automatic_bbox = None if result is None else result["ball_detection"]["bbox"]
     manual_bbox = st.session_state.get("manual_bbox")
-    annotated_image = build_annotated_image(
-        image_bytes,
-        automatic_bbox,
-        manual_bbox,
-    )
 
     if result is None:
         st.subheader("Mark the ball manually")
         st.warning(
             "The ball was not detected automatically. "
-            "Drag a rectangle around the ball to continue."
+            "Click near the ball to zoom in, then drag a rectangle around it. "
+            "Click again to zoom out."
         )
     else:
         st.subheader("Verify ball detection")
         st.caption(
             "Green rectangle: automatic detection. "
-            "Drag a new rectangle if the detection is incorrect."
+            "If it is incorrect, click near the ball to zoom in and drag a "
+            "new rectangle around it. Click again to zoom out."
         )
-    selection = streamlit_image_coordinates(
-        annotated_image,
+    selection = ball_selector(
+        encode_display_image(image_bytes),
+        automatic_bbox=automatic_bbox,
+        manual_bbox=manual_bbox,
         key=(
             "ball_selector_"
             f"{st.session_state.get('selector_version', 0)}"
         ),
-        use_column_width="always",
-        click_and_drag=True,
-        cursor="crosshair",
     )
 
-    if selection is not None:
-        selection_time = selection.get("unix_time")
-        if selection_time != st.session_state.get("last_selection_time"):
-            st.session_state["last_selection_time"] = selection_time
-            selected_bbox = selection_to_original_bbox(
-                selection,
-                annotated_image.size,
-            )
-            if selected_bbox is None:
-                st.error("Draw a rectangle with a non-zero size.")
-            else:
-                st.session_state["manual_bbox"] = selected_bbox
-                st.session_state.pop("final_result", None)
-                st.rerun()
+    if (
+        selection is not None
+        and selection["id"] != st.session_state.get("last_selection_id")
+    ):
+        st.session_state["last_selection_id"] = selection["id"]
+        st.session_state["manual_bbox"] = selection["bbox"]
+        st.session_state.pop("final_result", None)
+        st.rerun()
 
     accept_column, manual_column = st.columns(2)
     with accept_column:

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ball selector</title>
+    <style>
+      body { margin: 0; }
+      #view {
+        position: relative;
+        overflow: hidden;
+        cursor: crosshair;
+        user-select: none;
+        /* Without this, a touch drag scrolls the page instead of drawing. */
+        touch-action: none;
+      }
+      #image {
+        display: block;
+        width: 100%;
+        transform-origin: 0 0;
+        pointer-events: none;
+      }
+      .box {
+        position: absolute;
+        display: none;
+        box-sizing: border-box;
+        border: 2px solid;
+        pointer-events: none;
+      }
+      #automatic { border-color: lime; }
+      #manual { border-color: red; }
+      #draft { border-color: yellow; background: rgba(255, 255, 0, 0.15); }
+    </style>
+  </head>
+  <body>
+    <div id="view">
+      <img id="image" alt="Shot frame" draggable="false" />
+      <div id="automatic" class="box"></div>
+      <div id="manual" class="box"></div>
+      <div id="draft" class="box"></div>
+    </div>
+    <script src="./main.js"></script>
+  </body>
+</html>
